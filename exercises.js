@@ -272,6 +272,241 @@ for (let i = 1; i <= 5; i++) {
                         { check: (code) => code.includes('+='), message: 'Ajoutez progressivement les étoiles' }
                     ]
                 }
+            ],
+            // ========================================
+            // EXERCICES AVANCÉS 1-8
+            // ========================================
+            objetsAvances: [
+                {
+                    id: 'ex-1',
+                    title: '📚 Exercice 1 : Création d\'un Objet Livre',
+                    difficulty: 'facile',
+                    points: 20,
+                    description: 'Créez un objet `livre` avec les propriétés : `titre` ("Le Petit Prince"), `auteur` ("Antoine de Saint-Exupéry"), et `pages` (96). Utilisez `const` et affichez toutes les propriétés.',
+                    hint: 'Utilisez const pour déclarer l\'objet et la notation point pour accéder aux propriétés',
+                    starterCode: '// Créez votre objet livre ici\n// Puis affichez ses propriétés avec console.log()\n',
+                    solution: `const livre = {
+    titre: "Le Petit Prince",
+    auteur: "Antoine de Saint-Exupéry",
+    pages: 96
+};
+
+console.log("Titre:", livre.titre);
+console.log("Auteur:", livre.auteur);
+console.log("Pages:", livre.pages);`,
+                    tests: [
+                        { check: (code) => code.includes('const'), message: 'Utilisez const pour déclarer l\'objet' },
+                        { check: (code) => code.includes('titre') && code.includes('auteur') && code.includes('pages'), message: 'Ajoutez les 3 propriétés requises' },
+                        { check: (code) => code.includes('console.log'), message: 'Affichez les propriétés' },
+                        { check: (code) => code.includes('Petit Prince') || code.includes('petit prince'), message: 'Utilisez "Le Petit Prince" comme titre' }
+                    ]
+                },
+                {
+                    id: 'ex-2',
+                    title: '✏️ Exercice 2 : Modification d\'un Objet',
+                    difficulty: 'facile',
+                    points: 20,
+                    description: 'Modifiez la propriété `pages` de l\'objet livre pour la passer de 96 à 120 pages. Attention : modifiez uniquement la propriété, pas l\'objet entier !',
+                    hint: 'Utilisez la notation point pour modifier une propriété existante : objet.propriete = nouvelleValeur',
+                    starterCode: `const livre = {
+    titre: "Le Petit Prince",
+    auteur: "Antoine de Saint-Exupéry",
+    pages: 96
+};
+
+// Modifiez le nombre de pages ici
+// Puis affichez le livre pour vérifier
+`,
+                    solution: `const livre = {
+    titre: "Le Petit Prince",
+    auteur: "Antoine de Saint-Exupéry",
+    pages: 96
+};
+
+// Modification de la propriété
+livre.pages = 120;
+
+console.log("Livre après modification:", livre);
+console.log("Nouveau nombre de pages:", livre.pages);`,
+                    tests: [
+                        { check: (code) => code.includes('livre.pages') && code.includes('120'), message: 'Modifiez pages à 120' },
+                        { check: (code) => !code.includes('livre = {') || code.match(/livre = \{/g).length === 1, message: 'Ne réassignez pas l\'objet entier' },
+                        { check: (code) => code.includes('console.log'), message: 'Affichez le résultat' }
+                    ]
+                },
+                {
+                    id: 'ex-3',
+                    title: '➕ Exercice 3 : Ajout de Propriété',
+                    difficulty: 'facile',
+                    points: 20,
+                    description: 'Ajoutez une nouvelle propriété `genre` avec la valeur "Conte philosophique" à l\'objet livre existant.',
+                    hint: 'Vous pouvez ajouter une propriété avec : objet.nouvellePropriete = valeur',
+                    starterCode: `const livre = {
+    titre: "Le Petit Prince",
+    auteur: "Antoine de Saint-Exupéry",
+    pages: 96
+};
+
+// Ajoutez la propriété genre ici
+// Puis affichez le livre complet
+`,
+                    solution: `const livre = {
+    titre: "Le Petit Prince",
+    auteur: "Antoine de Saint-Exupéry",
+    pages: 96
+};
+
+// Ajout de la propriété genre
+livre.genre = "Conte philosophique";
+
+console.log("Livre avec genre:", livre);
+console.log("Genre:", livre.genre);`,
+                    tests: [
+                        { check: (code) => code.includes('livre.genre'), message: 'Ajoutez la propriété genre' },
+                        { check: (code) => code.includes('Conte') || code.includes('conte'), message: 'Utilisez "Conte philosophique" comme valeur' },
+                        { check: (code) => code.includes('console.log'), message: 'Affichez le résultat' }
+                    ]
+                },
+                {
+                    id: 'ex-4',
+                    title: '🍽️ Exercice 4 : Restaurant avec Objets Imbriqués',
+                    difficulty: 'moyen',
+                    points: 30,
+                    description: 'Créez un objet `restaurant` avec : `nom`, un objet `adresse` (contenant `rue`, `ville`, `codePostal`), et un tableau `plats` avec 3 plats. Affichez le nom du restaurant, la rue, et le deuxième plat.',
+                    hint: 'Utilisez des objets imbriqués pour l\'adresse et un tableau pour les plats. Accès: restaurant.adresse.rue et restaurant.plats[1]',
+                    starterCode: `// Créez l'objet restaurant avec structure imbriquée
+// Puis affichez : le nom, la rue, et le 2ème plat
+`,
+                    solution: `const restaurant = {
+    nom: "Le Gourmet",
+    adresse: {
+        rue: "45 Avenue des Champs",
+        ville: "Paris",
+        codePostal: "75008"
+    },
+    plats: ["Pizza", "Pasta", "Salade"]
+};
+
+console.log("Nom:", restaurant.nom);
+console.log("Rue:", restaurant.adresse.rue);
+console.log("2ème plat:", restaurant.plats[1]);`,
+                    tests: [
+                        { check: (code) => code.includes('adresse') && code.includes('rue'), message: 'Créez un objet adresse imbriqué' },
+                        { check: (code) => code.includes('plats') && code.includes('['), message: 'Créez un tableau plats' },
+                        { check: (code) => code.includes('.adresse.') || code.includes("['adresse']"), message: 'Accédez aux propriétés imbriquées' },
+                        { check: (code) => code.includes('plats[1]') || code.includes("plats['1']"), message: 'Accédez au 2ème plat (index 1)' }
+                    ]
+                },
+                {
+                    id: 'ex-5',
+                    title: '👋 Exercice 5 : Méthode saluer avec this',
+                    difficulty: 'moyen',
+                    points: 30,
+                    description: 'Créez un objet `personne` avec `nom`, `prenom`, et une méthode `saluer()` qui retourne "Bonjour, je m\'appelle [prenom] [nom]" en utilisant `this`.',
+                    hint: 'Utilisez une fonction traditionnelle (pas une arrow function) pour que this fonctionne. Template literal: `Bonjour, je m\'appelle ${this.prenom} ${this.nom}`',
+                    starterCode: `// Créez l'objet personne avec la méthode saluer
+// La méthode doit utiliser 'this' pour accéder aux propriétés
+`,
+                    solution: `const personne = {
+    nom: "Dupont",
+    prenom: "Jean",
+    
+    saluer() {
+        return \`Bonjour, je m'appelle \${this.prenom} \${this.nom}\`;
+    }
+};
+
+console.log(personne.saluer());`,
+                    tests: [
+                        { check: (code) => code.includes('this.nom') || code.includes('this.prenom'), message: 'Utilisez this pour accéder aux propriétés' },
+                        { check: (code) => code.includes('saluer') && (code.includes('function') || code.includes('saluer()')), message: 'Créez une méthode saluer' },
+                        { check: (code) => !code.includes('saluer: () =>') && !code.includes('saluer = () =>'), message: 'N\'utilisez pas une arrow function (this ne fonctionnerait pas)' },
+                        { check: (code) => code.includes('Bonjour'), message: 'Retournez un message de salutation' }
+                    ]
+                },
+                {
+                    id: 'ex-7',
+                    title: '📖 Exercice 7 : Bibliothèque de Livres',
+                    difficulty: 'difficile',
+                    points: 40,
+                    description: 'Créez un objet `bibliotheque` avec un tableau `livres` contenant 2 livres (objets avec titre, auteur, disponible). Ajoutez une méthode `rechercherParAuteur(auteur)` qui utilise filter() pour trouver les livres d\'un auteur.',
+                    hint: 'Utilisez filter() : this.livres.filter(livre => livre.auteur === auteur)',
+                    starterCode: `// Créez l'objet bibliotheque avec :
+// - Un tableau livres (2 livres minimum)
+// - Une méthode rechercherParAuteur(auteur)
+`,
+                    solution: `const bibliotheque = {
+    livres: [
+        { titre: "1984", auteur: "George Orwell", disponible: true },
+        { titre: "La Ferme des animaux", auteur: "George Orwell", disponible: false },
+        { titre: "Le Meilleur des mondes", auteur: "Aldous Huxley", disponible: true }
+    ],
+    
+    rechercherParAuteur(auteur) {
+        return this.livres.filter(livre => 
+            livre.auteur.toLowerCase() === auteur.toLowerCase()
+        );
+    }
+};
+
+console.log("Livres de George Orwell:");
+console.log(bibliotheque.rechercherParAuteur("George Orwell"));`,
+                    tests: [
+                        { check: (code) => code.includes('livres') && code.includes('['), message: 'Créez un tableau de livres' },
+                        { check: (code) => code.includes('rechercherParAuteur'), message: 'Créez la méthode rechercherParAuteur' },
+                        { check: (code) => code.includes('filter'), message: 'Utilisez filter() pour la recherche' },
+                        { check: (code) => code.includes('this.livres'), message: 'Utilisez this.livres dans la méthode' }
+                    ]
+                },
+                {
+                    id: 'ex-8',
+                    title: '🛒 Exercice 8 : Panier d\'Achat',
+                    difficulty: 'difficile',
+                    points: 50,
+                    description: 'Créez un objet `panier` avec un tableau `articles` et les méthodes : `ajouterArticle(nom, prix, quantite)` avec validation, et `calculerTotal()` utilisant reduce(). Testez votre panier !',
+                    hint: 'Pour calculerTotal, utilisez reduce() : this.articles.reduce((total, a) => total + a.prix * a.quantite, 0)',
+                    starterCode: `// Créez l'objet panier avec :
+// - Un tableau articles (vide au départ)
+// - ajouterArticle(nom, prix, quantite) avec validation
+// - calculerTotal() avec reduce()
+`,
+                    solution: `const panier = {
+    articles: [],
+    
+    ajouterArticle(nom, prix, quantite) {
+        // Validation
+        if (typeof nom !== 'string' || nom.trim() === '') {
+            return { succes: false, message: "Nom invalide" };
+        }
+        if (typeof prix !== 'number' || prix <= 0) {
+            return { succes: false, message: "Prix invalide" };
+        }
+        if (typeof quantite !== 'number' || quantite <= 0) {
+            return { succes: false, message: "Quantité invalide" };
+        }
+        
+        this.articles.push({ nom, prix, quantite });
+        return { succes: true, message: \`\${nom} ajouté au panier\` };
+    },
+    
+    calculerTotal() {
+        return this.articles.reduce((total, article) => 
+            total + article.prix * article.quantite, 0
+        );
+    }
+};
+
+console.log(panier.ajouterArticle("Laptop", 999, 1));
+console.log(panier.ajouterArticle("Souris", 25, 2));
+console.log("Total:", panier.calculerTotal() + "€");`,
+                    tests: [
+                        { check: (code) => code.includes('articles') && code.includes('[]'), message: 'Créez un tableau articles' },
+                        { check: (code) => code.includes('ajouterArticle'), message: 'Créez la méthode ajouterArticle' },
+                        { check: (code) => code.includes('calculerTotal'), message: 'Créez la méthode calculerTotal' },
+                        { check: (code) => code.includes('reduce'), message: 'Utilisez reduce() pour calculer le total' },
+                        { check: (code) => code.includes('typeof') || code.includes('===') || code.includes('!=='), message: 'Ajoutez de la validation' }
+                    ]
+                }
             ]
         };
     }
@@ -411,7 +646,8 @@ for (let i = 1; i <= 5; i++) {
             strings: 'Strings',
             arrays: 'Arrays',
             objects: 'Objects',
-            loops: 'Boucles'
+            loops: 'Boucles',
+            objetsAvances: 'Exercices Avancés (1-8)'
         };
 
         let html = `
