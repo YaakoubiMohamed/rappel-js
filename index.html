@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <!-- Fira Code font for better code readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
     <!-- Header -->
@@ -254,13 +258,17 @@
                             <i class="fas fa-play"></i> Exécuter
                         </button>
                     </div>
-                    <textarea id="codeEditor" class="code-editor" placeholder="// Écrivez votre code JavaScript ici...
+                    <div class="code-editor-wrapper">
+                        <pre class="code-highlight" id="codeHighlight" aria-hidden="true"><code id="highlightedCode"></code></pre>
+                        <textarea id="codeEditor" class="code-editor" spellcheck="false" placeholder="// Écrivez votre code JavaScript ici...
 console.log('Bonjour le monde!');
 
 let nom = 'Alice';
 let age = 25;
 
 console.log(`Je m'appelle ${nom} et j'ai ${age} ans.`);"></textarea>
+                    </div>
+                    <div class="editor-line-numbers" id="lineNumbers"></div>
                 </div>
                 <div class="output-section">
                     <div class="output-header">

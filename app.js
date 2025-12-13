@@ -555,6 +555,229 @@ class JavaScriptLearningApp {
 
     openPlayground() {
         document.getElementById('playgroundModal').classList.add('active');
+        // Initialize syntax highlighting
+        this.initSyntaxHighlighting();
+    }
+
+    initSyntaxHighlighting() {
+        const editor = document.getElementById('codeEditor');
+        const highlightedCode = document.getElementById('highlightedCode');
+        const codeHighlight = document.getElementById('codeHighlight');
+        
+        if (!editor || !highlightedCode) return;
+        
+        // Initial highlight
+        this.updateHighlight(editor.value);
+        
+        // Sync highlighting on input
+        editor.addEventListener('input', (e) => {
+            this.updateHighlight(e.target.value);
+        });
+        
+        // Sync scroll position
+        editor.addEventListener('scroll', () => {
+            codeHighlight.scrollTop = editor.scrollTop;
+            codeHighlight.scrollLeft = editor.scrollLeft;
+        });
+        
+        // Handle tab key
+        editor.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const start = editor.selectionStart;
+                const end = editor.selectionEnd;
+                editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
+                editor.selectionStart = editor.selectionEnd = start + 4;
+                this.updateHighlight(editor.value);
+            }
+        });
+    }
+
+    updateHighlight(code) {
+        const highlightedCode = document.getElementById('highlightedCode');
+        if (!highlightedCode) return;
+        
+        // Add a trailing newline to fix scroll sync
+        const highlighted = this.highlightSyntax(code) + '\n';
+        highlightedCode.innerHTML = highlighted;
+    }
+
+    highlightSyntax(code) {
+        if (!code) return '';
+        
+        // Escape HTML first
+        let escaped = code
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+        
+        // Token patterns for JavaScript syntax highlighting
+        const patterns = [
+            // Multi-line comments
+            {
+                pattern: /(\/\*[\s\S]*?\*\/)/g,
+                className: 'syntax-comment'
+            },
+            // Single-line comments
+            {
+                pattern: /(\/\/[^\n]*)/g,
+                className: 'syntax-comment'
+            },
+            // Template literals with expressions
+            {
+                pattern: /(`(?:[^`\\]|\\.|(\$\{[^}]*\}))*`)/g,
+                replacement: (match) => {
+                    // Highlight template string and variables inside
+                    return match.replace(/(\$\{[^}]*\})/g, '<span class="syntax-template-variable">$1</span>')
+                               .replace(/^`|`$/g, (m) => `<span class="syntax-string">${m}</span>`);
+                },
+                isFunction: true
+            },
+            // Strings (double quotes)
+            {
+                pattern: /("(?:[^"\\]|\\.)*")/g,
+                className: 'syntax-string'
+            },
+            // Strings (single quotes)
+            {
+                pattern: /('(?:[^'\\]|\\.)*')/g,
+                className: 'syntax-string'
+            },
+            // Regular expressions
+            {
+                pattern: /(\/(?:[^\/\\]|\\.)+\/[gimsuy]*)/g,
+                className: 'syntax-regex'
+            },
+            // Numbers
+            {
+                pattern: /\b(\d+\.?\d*|0x[a-fA-F0-9]+|0b[01]+|0o[0-7]+)\b/g,
+                className: 'syntax-number'
+            },
+            // Keywords
+            {
+                pattern: /\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|new|delete|typeof|instanceof|in|of|class|extends|super|static|get|set|async|await|import|export|default|from|as|yield)\b/g,
+                className: 'syntax-keyword'
+            },
+            // Boolean and special values
+            {
+                pattern: /\b(true|false|null|undefined|NaN|Infinity)\b/g,
+                className: 'syntax-boolean'
+            },
+            // Built-in objects
+            {
+                pattern: /\b(console|Math|JSON|Array|Object|String|Number|Boolean|Date|RegExp|Error|Promise|Map|Set|Symbol|Proxy|Reflect|document|window|localStorage|sessionStorage)\b/g,
+                className: 'syntax-builtin'
+            },
+            // Function calls
+            {
+                pattern: /\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g,
+                replacement: '<span class="syntax-function">$1</span>('
+            },
+            // Method calls (after dot)
+            {
+                pattern: /\.([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g,
+                replacement: '.<span class="syntax-method">$1</span>('
+            },
+            // Properties (after dot, not followed by parenthesis)
+            {
+                pattern: /\.([a-zA-Z_$][a-zA-Z0-9_$]*)(?!\s*\()/g,
+                replacement: '.<span class="syntax-property">$1</span>'
+            },
+            // Class names (PascalCase)
+            {
+                pattern: /\b([A-Z][a-zA-Z0-9_$]*)\b/g,
+                className: 'syntax-class'
+            },
+            // Arrow functions
+            {
+                pattern: /(=&gt;)/g,
+                className: 'syntax-operator'
+            },
+            // Operators
+            {
+                pattern: /([+\-*/%=!&|<>^~?:]+)/g,
+                className: 'syntax-operator'
+            }
+        ];
+
+        // Process patterns (we need to be careful about order and overlapping)
+        let result = escaped;
+        
+        // First, protect comments and strings by replacing them with placeholders
+        const placeholders = [];
+        let placeholderIndex = 0;
+        
+        // Replace comments
+        result = result.replace(/(\/\*[\s\S]*?\*\/)/g, (match) => {
+            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
+            placeholders.push({ placeholder, html: `<span class="syntax-comment">${match}</span>` });
+            return placeholder;
+        });
+        
+        result = result.replace(/(\/\/[^\n]*)/g, (match) => {
+            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
+            placeholders.push({ placeholder, html: `<span class="syntax-comment">${match}</span>` });
+            return placeholder;
+        });
+        
+        // Replace template literals
+        result = result.replace(/(`(?:[^`\\]|\\.)*`)/g, (match) => {
+            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
+            // Highlight ${...} inside template
+            const highlighted = match.replace(/(\$\{[^}]*\})/g, '</span><span class="syntax-template-variable">$1</span><span class="syntax-template-string">');
+            placeholders.push({ placeholder, html: `<span class="syntax-template-string">${highlighted}</span>` });
+            return placeholder;
+        });
+        
+        // Replace strings
+        result = result.replace(/("(?:[^"\\]|\\.)*")/g, (match) => {
+            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
+            placeholders.push({ placeholder, html: `<span class="syntax-string">${match}</span>` });
+            return placeholder;
+        });
+        
+        result = result.replace(/('(?:[^'\\]|\\.)*')/g, (match) => {
+            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
+            placeholders.push({ placeholder, html: `<span class="syntax-string">${match}</span>` });
+            return placeholder;
+        });
+        
+        // Now apply other patterns
+        // Numbers
+        result = result.replace(/\b(\d+\.?\d*|0x[a-fA-F0-9]+|0b[01]+|0o[0-7]+)\b/g, 
+            '<span class="syntax-number">$1</span>');
+        
+        // Keywords
+        result = result.replace(/\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|new|delete|typeof|instanceof|in|of|class|extends|super|static|get|set|async|await|import|export|default|from|as|yield)\b/g, 
+            '<span class="syntax-keyword">$1</span>');
+        
+        // Boolean and special values
+        result = result.replace(/\b(true|false|null|undefined|NaN|Infinity)\b/g, 
+            '<span class="syntax-boolean">$1</span>');
+        
+        // Built-in objects
+        result = result.replace(/\b(console|Math|JSON|Array|Object|String|Number|Boolean|Date|RegExp|Error|Promise|Map|Set|Symbol|Proxy|Reflect|document|window|localStorage|sessionStorage)\b/g, 
+            '<span class="syntax-builtin">$1</span>');
+        
+        // Function/method calls and properties
+        result = result.replace(/\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g, 
+            '<span class="syntax-function">$1</span>(');
+        
+        result = result.replace(/\.([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g, 
+            '.<span class="syntax-method">$1</span>(');
+        
+        result = result.replace(/\.([a-zA-Z_$][a-zA-Z0-9_$]*)(?!\s*\(|\s*<)/g, 
+            '.<span class="syntax-property">$1</span>');
+        
+        // Arrow function
+        result = result.replace(/(=&gt;)/g, '<span class="syntax-operator">$1</span>');
+        
+        // Restore placeholders
+        for (const { placeholder, html } of placeholders) {
+            result = result.replace(placeholder, html);
+        }
+        
+        return result;
     }
 
     closeModal(modalId) {
@@ -597,7 +820,32 @@ class JavaScriptLearningApp {
             eval(code);
             this.toast.show('Code exécuté avec succès!', 'success', 2000);
         } catch (error) {
+            // Get detailed error analysis
+            const errorAnalysis = this.analyzeError(error, code);
+            
+            // Display error message
             outputLines.push({ type: 'error', content: `❌ ${error.message}` });
+            
+            // Display error explanation
+            outputLines.push({ 
+                type: 'error-explanation', 
+                content: `\n📖 EXPLICATION DE L'ERREUR:\n${errorAnalysis.explanation}` 
+            });
+            
+            // Display solution
+            outputLines.push({ 
+                type: 'error-solution', 
+                content: `\n💡 SOLUTION (Bonnes Pratiques):\n${errorAnalysis.solution}` 
+            });
+            
+            // Display corrected code if available
+            if (errorAnalysis.correctedCode) {
+                outputLines.push({ 
+                    type: 'error-code', 
+                    content: `\n✅ EXEMPLE CORRIGÉ:\n${errorAnalysis.correctedCode}` 
+                });
+            }
+            
             this.toast.show('Erreur dans votre code', 'error');
         }
 
@@ -624,6 +872,295 @@ class JavaScriptLearningApp {
             return JSON.stringify(value, null, 2);
         }
         return String(value);
+    }
+
+    analyzeError(error, code) {
+        const errorMessage = error.message.toLowerCase();
+        const errorName = error.name;
+        
+        // Error patterns database with explanations and solutions
+        const errorPatterns = [
+            // ═══════════════════════════════════════════════════════════════
+            // REFERENCE ERRORS
+            // ═══════════════════════════════════════════════════════════════
+            {
+                pattern: /(\w+) is not defined/i,
+                type: 'ReferenceError',
+                getExplanation: (match) => `La variable ou fonction "${match[1]}" n'existe pas dans ce contexte.\n` +
+                    `Cela arrive quand:\n` +
+                    `  • La variable n'a jamais été déclarée\n` +
+                    `  • Le nom est mal orthographié (attention aux majuscules/minuscules)\n` +
+                    `  • La variable est utilisée avant sa déclaration\n` +
+                    `  • La variable est déclarée dans un autre bloc (scope)`,
+                getSolution: (match) => `1. Déclarez la variable avant de l'utiliser:\n` +
+                    `   let ${match[1]} = valeur;\n\n` +
+                    `2. Vérifiez l'orthographe (JavaScript est sensible à la casse)\n\n` +
+                    `3. Utilisez 'const' pour les valeurs constantes:\n` +
+                    `   const ${match[1]} = valeur;\n\n` +
+                    `4. Vérifiez que la variable est dans le bon scope (bloc)`,
+                getCorrectedCode: (match, code) => {
+                    const varName = match[1];
+                    if (code.includes(`console.log(${varName})`)) {
+                        return `// Déclarer avant d'utiliser\nlet ${varName} = "valeur";\nconsole.log(${varName});`;
+                    }
+                    return `let ${varName} = "valeur"; // Déclaration nécessaire`;
+                }
+            },
+            {
+                pattern: /cannot access '(\w+)' before initialization/i,
+                type: 'ReferenceError',
+                getExplanation: (match) => `Vous essayez d'accéder à "${match[1]}" avant qu'elle soit initialisée.\n` +
+                    `C'est la "Temporal Dead Zone" (TDZ) de let/const:\n` +
+                    `  • La variable existe mais n'est pas encore accessible\n` +
+                    `  • Contrairement à 'var', let/const ne sont pas "hoistées" de la même façon`,
+                getSolution: (match) => `1. Déplacez l'utilisation APRÈS la déclaration:\n\n` +
+                    `   // ❌ Incorrect\n` +
+                    `   console.log(${match[1]}); // Erreur!\n` +
+                    `   let ${match[1]} = 5;\n\n` +
+                    `   // ✅ Correct\n` +
+                    `   let ${match[1]} = 5;\n` +
+                    `   console.log(${match[1]}); // OK!`,
+                getCorrectedCode: (match) => `// Toujours déclarer AVANT d'utiliser\nlet ${match[1]} = "valeur";\nconsole.log(${match[1]});`
+            },
+
+            // ═══════════════════════════════════════════════════════════════
+            // SYNTAX ERRORS
+            // ═══════════════════════════════════════════════════════════════
+            {
+                pattern: /unexpected token/i,
+                type: 'SyntaxError',
+                getExplanation: () => `JavaScript a trouvé un caractère ou symbole inattendu.\n` +
+                    `Causes fréquentes:\n` +
+                    `  • Parenthèse, accolade ou crochet manquant\n` +
+                    `  • Virgule oubliée dans un objet ou tableau\n` +
+                    `  • Point-virgule mal placé\n` +
+                    `  • Guillemets non fermés`,
+                getSolution: () => `1. Vérifiez que chaque ( a son )\n` +
+                    `2. Vérifiez que chaque { a son }\n` +
+                    `3. Vérifiez que chaque [ a son ]\n` +
+                    `4. Vérifiez les virgules dans les objets/tableaux:\n\n` +
+                    `   // ❌ Incorrect\n` +
+                    `   let obj = { a: 1 b: 2 };\n\n` +
+                    `   // ✅ Correct\n` +
+                    `   let obj = { a: 1, b: 2 };`,
+                getCorrectedCode: () => null
+            },
+            {
+                pattern: /missing \) after argument list/i,
+                type: 'SyntaxError',
+                getExplanation: () => `Il manque une parenthèse fermante ')' dans un appel de fonction.\n` +
+                    `Cela arrive quand:\n` +
+                    `  • Vous avez oublié de fermer les parenthèses\n` +
+                    `  • Vous avez des parenthèses imbriquées mal équilibrées`,
+                getSolution: () => `Comptez vos parenthèses ouvrantes et fermantes:\n\n` +
+                    `   // ❌ Incorrect\n` +
+                    `   console.log("Hello";\n\n` +
+                    `   // ✅ Correct\n` +
+                    `   console.log("Hello");`,
+                getCorrectedCode: () => `console.log("Hello"); // N'oubliez pas la parenthèse fermante!`
+            },
+            {
+                pattern: /unterminated string literal/i,
+                type: 'SyntaxError',
+                getExplanation: () => `Une chaîne de caractères n'est pas fermée correctement.\n` +
+                    `Cela arrive quand:\n` +
+                    `  • Un guillemet de fermeture est manquant\n` +
+                    `  • Le type de guillemet ne correspond pas (simple vs double)`,
+                getSolution: () => `Assurez-vous de fermer les chaînes avec le même type de guillemet:\n\n` +
+                    `   // ❌ Incorrect\n` +
+                    `   let texte = "Bonjour;\n` +
+                    `   let texte = "Bonjour';\n\n` +
+                    `   // ✅ Correct\n` +
+                    `   let texte = "Bonjour";\n` +
+                    `   let texte = 'Bonjour';`,
+                getCorrectedCode: () => `let texte = "Bonjour le monde"; // Guillemets identiques`
+            },
+            {
+                pattern: /invalid or unexpected token/i,
+                type: 'SyntaxError',
+                getExplanation: () => `JavaScript a rencontré un caractère invalide ou inattendu.\n` +
+                    `Causes possibles:\n` +
+                    `  • Caractères spéciaux copiés depuis Word ou un autre éditeur\n` +
+                    `  • Guillemets "typographiques" au lieu de "droits"\n` +
+                    `  • Caractères invisibles dans le code`,
+                getSolution: () => `1. Retapez les guillemets manuellement (" ou ')\n` +
+                    `2. Évitez de copier/coller depuis Word ou des PDFs\n` +
+                    `3. Utilisez des guillemets droits, pas typographiques:\n\n` +
+                    `   // ❌ Incorrect (guillemets typographiques)\n` +
+                    `   let x = "texte";\n\n` +
+                    `   // ✅ Correct (guillemets droits)\n` +
+                    `   let x = "texte";`,
+                getCorrectedCode: () => null
+            },
+
+            // ═══════════════════════════════════════════════════════════════
+            // TYPE ERRORS
+            // ═══════════════════════════════════════════════════════════════
+            {
+                pattern: /(\w+) is not a function/i,
+                type: 'TypeError',
+                getExplanation: (match) => `"${match[1]}" n'est pas une fonction, donc on ne peut pas l'appeler avec ().\n` +
+                    `Causes fréquentes:\n` +
+                    `  • La variable contient une valeur (nombre, chaîne...) pas une fonction\n` +
+                    `  • Le nom de la méthode est mal orthographié\n` +
+                    `  • La méthode n'existe pas pour ce type de données`,
+                getSolution: (match) => `1. Vérifiez le type de votre variable:\n` +
+                    `   console.log(typeof ${match[1]});\n\n` +
+                    `2. Vérifiez l'orthographe de la méthode:\n` +
+                    `   // ❌ array.lenght (incorrect)\n` +
+                    `   // ✅ array.length (correct)\n\n` +
+                    `3. Assurez-vous que la méthode existe pour ce type`,
+                getCorrectedCode: (match) => `// Vérifiez que c'est bien une fonction\nfunction ${match[1]}() {\n  return "Je suis une fonction";\n}\n${match[1]}(); // Maintenant ça marche!`
+            },
+            {
+                pattern: /cannot read propert(?:y|ies) (of|'(\w+)' of) (undefined|null)/i,
+                type: 'TypeError',
+                getExplanation: () => `Vous essayez d'accéder à une propriété d'une valeur undefined ou null.\n` +
+                    `C'est l'une des erreurs les plus fréquentes en JavaScript!\n` +
+                    `Causes:\n` +
+                    `  • L'objet n'a pas été initialisé\n` +
+                    `  • Une fonction retourne undefined\n` +
+                    `  • L'accès à un tableau avec un index invalide`,
+                getSolution: () => `1. Vérifiez que l'objet existe avant d'y accéder:\n` +
+                    `   if (obj && obj.propriete) { ... }\n\n` +
+                    `2. Utilisez l'opérateur de chaînage optionnel (?.):\n` +
+                    `   let valeur = obj?.propriete?.sousPropriete;\n\n` +
+                    `3. Définissez une valeur par défaut:\n` +
+                    `   let valeur = obj?.propriete ?? "défaut";`,
+                getCorrectedCode: () => `// Utiliser le chaînage optionnel\nlet utilisateur = { nom: "Alice" };\nconsole.log(utilisateur?.adresse?.ville ?? "Ville non définie");`
+            },
+            {
+                pattern: /cannot set propert(?:y|ies)/i,
+                type: 'TypeError',
+                getExplanation: () => `Vous essayez de modifier une propriété sur undefined ou null.\n` +
+                    `L'objet n'existe pas, donc on ne peut pas lui ajouter de propriétés.`,
+                getSolution: () => `Initialisez l'objet avant de lui assigner des propriétés:\n\n` +
+                    `   // ❌ Incorrect\n` +
+                    `   let obj;\n` +
+                    `   obj.nom = "Alice"; // Erreur!\n\n` +
+                    `   // ✅ Correct\n` +
+                    `   let obj = {}; // Initialiser d'abord!\n` +
+                    `   obj.nom = "Alice"; // OK!`,
+                getCorrectedCode: () => `let obj = {}; // Toujours initialiser l'objet\nobj.nom = "Alice";\nconsole.log(obj);`
+            },
+            {
+                pattern: /assignment to constant variable/i,
+                type: 'TypeError',
+                getExplanation: () => `Vous essayez de modifier une variable déclarée avec 'const'.\n` +
+                    `Les constantes ne peuvent pas être réassignées après leur déclaration.`,
+                getSolution: () => `1. Si la valeur doit changer, utilisez 'let':\n` +
+                    `   let compteur = 0;\n` +
+                    `   compteur = 1; // OK!\n\n` +
+                    `2. Si c'est un objet/tableau, vous pouvez modifier ses propriétés:\n` +
+                    `   const arr = [1, 2, 3];\n` +
+                    `   arr.push(4); // OK! (modification interne)\n` +
+                    `   arr = [5, 6]; // ❌ Erreur! (réassignation)`,
+                getCorrectedCode: () => `// Utilisez 'let' pour les valeurs qui changent\nlet compteur = 0;\ncompteur = compteur + 1;\nconsole.log(compteur); // 1`
+            },
+
+            // ═══════════════════════════════════════════════════════════════
+            // RANGE ERRORS
+            // ═══════════════════════════════════════════════════════════════
+            {
+                pattern: /maximum call stack size exceeded/i,
+                type: 'RangeError',
+                getExplanation: () => `Récursion infinie! Votre fonction s'appelle elle-même sans fin.\n` +
+                    `JavaScript a une limite de profondeur d'appels (stack).\n` +
+                    `Causes:\n` +
+                    `  • Fonction récursive sans condition d'arrêt\n` +
+                    `  • Boucle infinie d'appels entre fonctions`,
+                getSolution: () => `Ajoutez toujours une condition d'arrêt (cas de base):\n\n` +
+                    `   // ❌ Récursion infinie\n` +
+                    `   function compter(n) {\n` +
+                    `     console.log(n);\n` +
+                    `     compter(n + 1); // Jamais d'arrêt!\n` +
+                    `   }\n\n` +
+                    `   // ✅ Avec condition d'arrêt\n` +
+                    `   function compter(n) {\n` +
+                    `     if (n > 10) return; // Condition d'arrêt!\n` +
+                    `     console.log(n);\n` +
+                    `     compter(n + 1);\n` +
+                    `   }`,
+                getCorrectedCode: () => `// Récursion avec condition d'arrêt\nfunction factorial(n) {\n  if (n <= 1) return 1; // Cas de base!\n  return n * factorial(n - 1);\n}\nconsole.log(factorial(5)); // 120`
+            },
+            {
+                pattern: /invalid array length/i,
+                type: 'RangeError',
+                getExplanation: () => `La taille du tableau est invalide.\n` +
+                    `Les tableaux doivent avoir une longueur positive et entière.`,
+                getSolution: () => `Utilisez une valeur entière positive:\n\n` +
+                    `   // ❌ Incorrect\n` +
+                    `   let arr = new Array(-5);\n` +
+                    `   let arr = new Array(4.5);\n\n` +
+                    `   // ✅ Correct\n` +
+                    `   let arr = new Array(5);\n` +
+                    `   let arr = [];`,
+                getCorrectedCode: () => `let tableau = new Array(5).fill(0);\nconsole.log(tableau); // [0, 0, 0, 0, 0]`
+            },
+
+            // ═══════════════════════════════════════════════════════════════
+            // OTHER COMMON ERRORS
+            // ═══════════════════════════════════════════════════════════════
+            {
+                pattern: /unexpected end of input/i,
+                type: 'SyntaxError',
+                getExplanation: () => `Le code se termine de manière inattendue.\n` +
+                    `Il manque probablement:\n` +
+                    `  • Une accolade fermante }\n` +
+                    `  • Une parenthèse fermante )\n` +
+                    `  • Un crochet fermant ]`,
+                getSolution: () => `Vérifiez que tous les blocs sont fermés:\n\n` +
+                    `   // ❌ Incorrect\n` +
+                    `   function test() {\n` +
+                    `     console.log("test");\n` +
+                    `   // Manque }\n\n` +
+                    `   // ✅ Correct\n` +
+                    `   function test() {\n` +
+                    `     console.log("test");\n` +
+                    `   }`,
+                getCorrectedCode: () => `function test() {\n  console.log("Fonction complète");\n} // N'oubliez pas cette accolade!`
+            },
+            {
+                pattern: /identifier.*has already been declared/i,
+                type: 'SyntaxError',
+                getExplanation: () => `Vous essayez de déclarer une variable qui existe déjà dans ce scope.\n` +
+                    `Avec let/const, on ne peut pas redéclarer la même variable.`,
+                getSolution: () => `1. Utilisez un nom différent:\n` +
+                    `   let compteur1 = 0;\n` +
+                    `   let compteur2 = 0;\n\n` +
+                    `2. Ou réassignez sans redéclarer:\n` +
+                    `   let x = 5;\n` +
+                    `   x = 10; // OK! (pas de 'let' devant)`,
+                getCorrectedCode: () => `let x = 5;\nx = 10; // Réassigner sans 'let'\nconsole.log(x); // 10`
+            }
+        ];
+
+        // Find matching pattern
+        for (const pattern of errorPatterns) {
+            const match = error.message.match(pattern.pattern);
+            if (match) {
+                return {
+                    explanation: pattern.getExplanation(match),
+                    solution: pattern.getSolution(match),
+                    correctedCode: pattern.getCorrectedCode ? pattern.getCorrectedCode(match, code) : null
+                };
+            }
+        }
+
+        // Default fallback for unknown errors
+        return {
+            explanation: `Type d'erreur: ${errorName}\n` +
+                `Message: ${error.message}\n\n` +
+                `Cette erreur peut avoir plusieurs causes. ` +
+                `Vérifiez attentivement votre code ligne par ligne.`,
+            solution: `Conseils généraux:\n` +
+                `1. Lisez attentivement le message d'erreur\n` +
+                `2. Vérifiez la syntaxe (parenthèses, accolades, virgules)\n` +
+                `3. Assurez-vous que toutes les variables sont déclarées\n` +
+                `4. Testez votre code par petites parties\n` +
+                `5. Utilisez console.log() pour déboguer`,
+            correctedCode: null
+        };
     }
 
     clearOutput() {
