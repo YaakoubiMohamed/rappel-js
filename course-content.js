@@ -2714,42 +2714,86 @@ Les chaînes de caractères sont un élément fondamental de JavaScript. Maîtri
     arrays: `
 # 📊 Guide Complet des Tableaux (Arrays) en JavaScript
 
-## 🎯 Introduction
+## 🎯 Introduction aux Arrays
 
-Les tableaux (arrays) sont des structures de données fondamentales en JavaScript qui permettent de stocker plusieurs valeurs dans une seule variable. Ils sont ordonnés, indexés et très polyvalents pour manipuler des collections de données.
+Les tableaux (arrays) sont des structures de données fondamentales en JavaScript qui permettent de stocker plusieurs valeurs dans une seule variable. Ils sont **ordonnés**, **indexés** et très **polyvalents** pour manipuler des collections de données.
 
-## 📋 Définition et Création
+> 💡 **Astuce**: Les tableaux sont comme des **boîtes numérotées** où chaque élément a sa position (index) commençant à 0.
 
-### Qu'est-ce qu'un tableau ?
+### 📊 Qu'est-ce qu'un tableau ?
 
-Un tableau est une collection ordonnée d'éléments, où chaque élément est accessible via un index numérique commençant à 0. Les tableaux en JavaScript sont **dynamiques** et peuvent contenir différents types de données.
+Un tableau est une collection ordonnée d'éléments, où chaque élément est accessible via un **index numérique** commençant à **0**. Les tableaux en JavaScript sont **dynamiques** et peuvent contenir différents types de données.
 
-### 🔧 Méthodes de création
+```
+Index:    0        1        2        3        4
+Array:  [chat]  [chien]  [oiseau] [poisson] [hamster]
+         ↑
+      Premier élément
+```
+
+### 🔧 Syntaxes de création
+
+#### 1️⃣ Littéral de tableau (RECOMMANDÉ)
 
 \`\`\`javascript
-// 1. Littéral de tableau (recommandé)
+// ✅ Meilleure pratique
 let fruits = ['pomme', 'banane', 'orange'];
+console.log(fruits);
+// Résultat: ['pomme', 'banane', 'orange']
 
-// 2. Constructeur Array
-let nombres = new Array(1, 2, 3, 4, 5);
-
-// 3. Tableau vide
-let vide = [];
-
-// 4. Tableau avec taille prédéfinie
-let fixe = new Array(5); // [undefined, undefined, undefined, undefined, undefined]
-
-// 5. Tableau mixte (différents types)
-let mixte = ['texte', 42, true, null, {nom: 'Alice'}];
+// 🎯 Accès aux éléments
+console.log(fruits[0]); // 'pomme' (premier)
+console.log(fruits[1]); // 'banane' (deuxième)
+console.log(fruits[2]); // 'orange' (troisième)
 \`\`\`
 
-## 📏 Propriétés Essentielles
+#### 2️⃣ Constructeur Array
 
-### 📊 length - Taille du tableau
+\`\`\`javascript
+// Créer avec constructeur
+let nombres = new Array(1, 2, 3, 4, 5);
+console.log(nombres);
+// Résultat: [1, 2, 3, 4, 5]
+
+// ⚠️ Attention: new Array(5) crée un tableau de taille 5 vide!
+let vide = new Array(5);
+console.log(vide);
+// Résultat: [undefined, undefined, undefined, undefined, undefined]
+\`\`\`
+
+#### 3️⃣ Tableau vide et mixte
+
+\`\`\`javascript
+// Tableau vide
+let vide = [];
+console.log(vide); // []
+
+// Tableau mixte (différents types)
+let mixte = ['texte', 42, true, null, {nom: 'Alice'}, undefined];
+console.log(mixte);
+// Résultat: ['texte', 42, true, null, {nom: 'Alice'}, undefined]
+
+// 🎨 Tableau avec des objets
+let utilisateurs = [
+    {id: 1, nom: 'Alice', actif: true},
+    {id: 2, nom: 'Bob', actif: false},
+    {id: 3, nom: 'Charlie', actif: true}
+];
+console.log(utilisateurs[0].nom); // 'Alice'
+\`\`\`
+
+### 📊 Propriétés Essentielles
+
+#### 📏 length - Taille du tableau
 
 \`\`\`javascript
 let animaux = ['chat', 'chien', 'oiseau'];
-console.log(animaux.length); // 3
+
+// ▶️ EXÉCUTION ÉTAPE PAR ÉTAPE:
+console.log(animaux.length);
+// Étape 1: JavaScript compte les éléments
+// Étape 2: chat (1) + chien (2) + oiseau (3)
+// Résultat: 3
 
 // 🎯 Exemple pratique: validation de liste
 function validerListeCourses(liste) {
@@ -2762,460 +2806,2267 @@ function validerListeCourses(liste) {
     return \`✅ Liste valide avec \${liste.length} articles\`;
 }
 
-console.log(validerListeCourses(['pain', 'lait'])); // ✅ Liste valide avec 2 articles
+// ▶️ EXÉCUTION:
+console.log(validerListeCourses(['pain', 'lait']));
+// Étape 1: Vérifier si length === 0 ? Non
+// Étape 2: Vérifier si length > 20 ? Non
+// Étape 3: Retourner le message de succès
+// Résultat: "✅ Liste valide avec 2 articles"
+
+console.log(validerListeCourses([]));
+// Résultat: "🛒 Votre liste de courses est vide"
 \`\`\`
+
+| Propriété | Signification | Exemple |
+|-----------|--------------|---------|
+| \`.length\` | 📏 Nombre d'éléments | \`['a','b','c'].length\` = 3 |
 
 ## ➕ Méthodes d'Ajout d'Éléments
 
 ### 🔚 push() - Ajouter à la fin
 
+**Définition**: Ajoute un ou plusieurs éléments à la **fin** du tableau et retourne la nouvelle taille.
+
+**Syntaxe**: \`array.push(element1, element2, ...)\`
+
+#### 🔍 Explication Détaillée
+
 \`\`\`javascript
+// 📝 AVANT: Tableau initial
 let stack = [1, 2, 3];
+console.log(stack); // [1, 2, 3]
+
+// ✨ OPÉRATION: Ajouter 4
 stack.push(4);
 console.log(stack); // [1, 2, 3, 4]
 
-// Ajouter plusieurs éléments
-stack.push(5, 6, 7);
-console.log(stack); // [1, 2, 3, 4, 5, 6, 7]
+// ▶️ EXÉCUTION ÉTAPE PAR ÉTAPE:
+// Étape 1: stack = [1, 2, 3] → index du nouvel élément = 3
+// Étape 2: Ajouter 4 à l'index 3
+// Étape 3: stack devient [1, 2, 3, 4]
+// Résultat: La méthode retourne 4 (nouvelle longueur)
 
-// 📚 Exemple: système de notifications
+// 📊 Ajouter plusieurs éléments
+let nombres = [1, 2, 3];
+let taille = nombres.push(4, 5, 6, 7);
+console.log(nombres); // [1, 2, 3, 4, 5, 6, 7]
+console.log(taille);  // 7 (nouvelle longueur)
+
+// ▶️ EXÉCUTION ÉTAPES:
+// Étape 1: Ajouter 4 à index 3
+// Étape 2: Ajouter 5 à index 4
+// Étape 3: Ajouter 6 à index 5
+// Étape 4: Ajouter 7 à index 6
+// Résultat: [1, 2, 3, 4, 5, 6, 7], retourne 7
+\`\`\`
+
+#### 🎯 Exemple Pratique: Système de Notifications
+
+\`\`\`javascript
+// 📢 Classe pour gérer les notifications
 class GestionnaireNotifications {
     constructor() {
         this.notifications = [];
     }
     
-    ajouterNotification(message, type = 'info') {
+    ajouterNotification(message, type = 'info', urgence = 1) {
         this.notifications.push({
             id: Date.now(),
             message: message,
-            type: type,
-            timestamp: new Date()
+            type: type,        // 'info', 'success', 'warning', 'error'
+            urgence: urgence,  // 1-5 (1=basse, 5=haute)
+            timestamp: new Date(),
+            lue: false
         });
-        return \`📢 Notification ajoutée (\${this.notifications.length} total)\`;
+        return \`✅ Notification ajoutée (\${this.notifications.length} total)\`;
+    }
+    
+    afficherNonLues() {
+        let nonLues = this.notifications.filter(n => !n.lue);
+        return \`📬 Vous avez \${nonLues.length} notification(s) non lue(s)\`;
     }
 }
 
+// ▶️ EXÉCUTION:
 let notifs = new GestionnaireNotifications();
-console.log(notifs.ajouterNotification("Nouveau message", "success"));
+
+console.log(notifs.ajouterNotification("Nouveau message", "info"));
+// Étape 1: Créer objet notification avec propriétés
+// Étape 2: Ajouter avec push() à la fin
+// Résultat: "✅ Notification ajoutée (1 total)"
+
+console.log(notifs.ajouterNotification("Succès!", "success", 3));
+// Résultat: "✅ Notification ajoutée (2 total)"
+
+console.log(notifs.ajouterNotification("Alerte système", "error", 5));
+// Résultat: "✅ Notification ajoutée (3 total)"
+
+console.log(notifs.afficherNonLues());
+// Résultat: "📬 Vous avez 3 notification(s) non lue(s)"
 \`\`\`
+
+| Aspect | Détails |
+|--------|---------|
+| 📝 Modifie le tableau? | ✅ OUI (in-place) |
+| 📤 Retourne quoi? | Le nombre total d'éléments |
+| ⏱️ Complexité | O(1) - Très rapide |
+| 💾 Mémoire | Le tableau grandit |
+
+---
 
 ### 🔝 unshift() - Ajouter au début
 
+**Définition**: Ajoute un ou plusieurs éléments au **début** du tableau.
+
+**Syntaxe**: \`array.unshift(element1, element2, ...)\`
+
+#### 🔍 Explication Détaillée
+
 \`\`\`javascript
+// 📝 AVANT:
 let queue = ['deuxième', 'troisième'];
+console.log(queue); // ['deuxième', 'troisième']
+
+// ✨ OPÉRATION: Ajouter 'premier'
 queue.unshift('premier');
 console.log(queue); // ['premier', 'deuxième', 'troisième']
 
-// 🏃 Exemple: file d'attente prioritaire
-function ajouterClientPrioritaire(file, client) {
-    if (client.priorite === 'VIP') {
-        file.unshift(\`👑 \${client.nom}\`);
-        return "Client VIP ajouté en priorité";
-    } else {
-        file.push(\`👤 \${client.nom}\`);
-        return "Client ajouté à la file";
+// ▶️ EXÉCUTION ÉTAPES INTERNES:
+// Étape 1: Décaler tous les éléments d'une position vers la droite
+//          ['deuxième', 'troisième'] → [undefined, 'deuxième', 'troisième']
+// Étape 2: Ajouter 'premier' à l'index 0
+//          [undefined, 'deuxième', 'troisième'] → ['premier', 'deuxième', 'troisième']
+// Résultat: Retourne 3 (nouvelle longueur)
+
+// 📊 Ajouter plusieurs éléments
+let arr = ['C', 'D'];
+arr.unshift('A', 'B');
+console.log(arr); // ['A', 'B', 'C', 'D']
+\`\`\`
+
+#### 🎯 Exemple Pratique: File d'Attente VIP
+
+\`\`\`javascript
+// 🏃 Gestionnaire de file d'attente avec priorités
+class FileAttente {
+    constructor() {
+        this.clients = [];
+    }
+    
+    ajouterClient(nom, priorite = 'normal') {
+        if (priorite === 'VIP') {
+            // ⭐ Client VIP ajouté au début
+            this.clients.unshift({nom: \`👑 \${nom}\`, priorite: 'VIP'});
+            return \`👑 \${nom} ajouté en priorité (position 1)\`;
+        } else {
+            // 👤 Client normal ajouté à la fin
+            this.clients.push({nom: \`👤 \${nom}\`, priorite: 'normal'});
+            return \`👤 \${nom} ajouté à la fin (position \${this.clients.length})\`;
+        }
+    }
+    
+    afficherFile() {
+        return this.clients.map((c, i) => \`\${i + 1}. \${c.nom}\`).join('\\n');
     }
 }
 
-let fileAttente = ['Alice', 'Bob'];
-console.log(ajouterClientPrioritaire(fileAttente, {nom: 'Charlie', priorite: 'VIP'}));
-console.log(fileAttente); // ['👑 Charlie', 'Alice', 'Bob']
+// ▶️ EXÉCUTION:
+let file = new FileAttente();
+
+console.log(file.ajouterClient('Alice', 'normal'));
+// Résultat: "👤 Alice ajouté à la fin (position 1)"
+// État: [{nom: '👤 Alice', priorite: 'normal'}]
+
+console.log(file.ajouterClient('Bob', 'normal'));
+// Résultat: "👤 Bob ajouté à la fin (position 2)"
+// État: [{nom: '👤 Alice'}, {nom: '👤 Bob'}]
+
+console.log(file.ajouterClient('Charlie', 'VIP'));
+// Étape 1: Détecter priorite === 'VIP'
+// Étape 2: unshift() déplace tous les éléments à droite
+// Étape 3: Ajouter Charlie à l'index 0
+// Résultat: "👑 Charlie ajouté en priorité (position 1)"
+// État: [{nom: '👑 Charlie'}, {nom: '👤 Alice'}, {nom: '👤 Bob'}]
+
+console.log(file.afficherFile());
+// 1. 👑 Charlie
+// 2. 👤 Alice
+// 3. 👤 Bob
 \`\`\`
+
+| Aspect | Détails |
+|--------|---------|
+| 📝 Modifie le tableau? | ✅ OUI (in-place) |
+| 📤 Retourne quoi? | Le nombre total d'éléments |
+| ⏱️ Complexité | O(n) - Plus lent (décalage) |
+| 💡 Utilisation | Priorités, files d'attente |
+
+
 
 ## ➖ Méthodes de Suppression d'Éléments
 
 ### 🔚 pop() - Supprimer le dernier
 
-\`\`\`javascript
-let pile = [1, 2, 3, 4];
-let dernier = pile.pop();
-console.log(dernier); // 4
-console.log(pile); // [1, 2, 3]
+**Définition**: Supprime et retourne le **dernier** élément du tableau.
 
-// 🎮 Exemple: système d'annulation (undo)
+**Syntaxe**: \`array.pop()\`
+
+#### 🔍 Explication Détaillée
+
+\`\`\`javascript
+// 📝 AVANT:
+let pile = [1, 2, 3, 4];
+console.log(pile); // [1, 2, 3, 4]
+
+// ✨ OPÉRATION: pop()
+let dernier = pile.pop();
+console.log(dernier); // 4 (élément supprimé)
+console.log(pile);    // [1, 2, 3] (sans le dernier)
+
+// ▶️ EXÉCUTION ÉTAPES:
+// Étape 1: Identifier le dernier élément (index 3) = 4
+// Étape 2: Retourner 4
+// Étape 3: Raccourcir le tableau (length - 1)
+// Résultat: [1, 2, 3], pop() retourne 4
+
+// 📊 Cas d'un tableau vide
+let vide = [];
+let resultat = vide.pop();
+console.log(resultat); // undefined
+console.log(vide);     // [] (inchangé)
+\`\`\`
+
+#### 🎯 Exemple Pratique: Système d'Annulation (Undo)
+
+\`\`\`javascript
+// 🎮 Système de gestion d'historique d'actions
 class HistoriqueActions {
     constructor() {
         this.actions = [];
+        this.actionsSupprimees = [];
     }
     
     executerAction(action) {
         this.actions.push(action);
+        this.actionsSupprimees = []; // Réinitialiser l'historique Redo
         console.log(\`✅ Action exécutée: \${action}\`);
+        console.log(\`📋 Total d'actions: \${this.actions.length}\`);
     }
     
     annuler() {
         if (this.actions.length === 0) {
             return "❌ Aucune action à annuler";
         }
+        // pop() supprime et retourne le dernier élément
         let actionAnnulee = this.actions.pop();
+        this.actionsSupprimees.push(actionAnnulee); // Sauvegarder pour Redo
         return \`↩️ Action annulée: \${actionAnnulee}\`;
+    }
+    
+    refaire() {
+        if (this.actionsSupprimees.length === 0) {
+            return "❌ Aucune action à refaire";
+        }
+        let action = this.actionsSupprimees.pop();
+        this.actions.push(action);
+        return \`↪️ Action rétablie: \${action}\`;
     }
 }
 
+// ▶️ EXÉCUTION:
 let historique = new HistoriqueActions();
-historique.executerAction("Créer fichier");
-historique.executerAction("Modifier texte");
-console.log(historique.annuler()); // ↩️ Action annulée: Modifier texte
+
+console.log(historique.executerAction("Créer fichier"));
+// ✅ Action exécutée: Créer fichier
+// 📋 Total d'actions: 1
+
+console.log(historique.executerAction("Modifier texte"));
+// ✅ Action exécutée: Modifier texte
+// 📋 Total d'actions: 2
+
+console.log(historique.executerAction("Sauvegarder"));
+// ✅ Action exécutée: Sauvegarder
+// 📋 Total d'actions: 3
+
+console.log(historique.annuler());
+// Étape 1: actions.length > 0 ? Oui
+// Étape 2: pop() supprime "Sauvegarder" (dernier)
+// Étape 3: actions = ["Créer fichier", "Modifier texte"]
+// Résultat: "↩️ Action annulée: Sauvegarder"
+
+console.log(historique.refaire());
+// Étape 1: Récupérer "Sauvegarder" depuis actionsSupprimees
+// Étape 2: push() l'ajouter de nouveau
+// Résultat: "↪️ Action rétablie: Sauvegarder"
 \`\`\`
+
+| Aspect | Détails |
+|--------|---------|
+| 📝 Modifie le tableau? | ✅ OUI (raccourcit) |
+| 📤 Retourne quoi? | L'élément supprimé (ou undefined) |
+| ⏱️ Complexité | O(1) - Très rapide |
+| 💡 Utilisation | Undo/Redo, piles, stacks |
+
+---
 
 ### 🔝 shift() - Supprimer le premier
 
-\`\`\`javascript
-let file = ['premier', 'deuxième', 'troisième'];
-let premier = file.shift();
-console.log(premier); // 'premier'
-console.log(file); // ['deuxième', 'troisième']
+**Définition**: Supprime et retourne le **premier** élément du tableau.
 
-// 🎫 Exemple: système de tickets
-function traiterProchainTicket(tickets) {
-    if (tickets.length === 0) {
-        return "📭 Aucun ticket en attente";
+**Syntaxe**: \`array.shift()\`
+
+#### 🔍 Explication Détaillée
+
+\`\`\`javascript
+// 📝 AVANT:
+let file = ['premier', 'deuxième', 'troisième'];
+console.log(file); // ['premier', 'deuxième', 'troisième']
+
+// ✨ OPÉRATION: shift()
+let premier = file.shift();
+console.log(premier); // 'premier' (élément supprimé)
+console.log(file);    // ['deuxième', 'troisième'] (sans le premier)
+
+// ▶️ EXÉCUTION ÉTAPES INTERNES:
+// Étape 1: Sauvegarder 'premier'
+// Étape 2: Décaler tous les éléments vers la gauche
+//          ['deuxième', 'troisième'] ← [index 1, index 2 deviennent 0, 1]
+// Étape 3: Retourner 'premier'
+// Résultat: file = ['deuxième', 'troisième'], shift() retourne 'premier'
+\`\`\`
+
+#### 🎯 Exemple Pratique: Système de Tickets
+
+\`\`\`javascript
+// 🎫 Système de gestion de tickets support
+class SystemeTickets {
+    constructor() {
+        this.queue = [];
     }
-    let ticket = tickets.shift();
-    return \`🎫 Traitement du ticket: \${ticket}\`;
+    
+    creerTicket(id, titre, priorite = 'normal') {
+        this.queue.push({id, titre, priorite, statut: 'en attente'});
+        return \`🎫 Ticket #\${id} créé: \${titre}\`;
+    }
+    
+    traiterProchainTicket() {
+        if (this.queue.length === 0) {
+            return "📭 Aucun ticket en attente";
+        }
+        
+        // shift() supprime et retourne le premier élément
+        let ticket = this.queue.shift();
+        console.log(\`🔧 Traitement du ticket #\${ticket.id}: \${ticket.titre}\`);
+        console.log(\`⏱️ Tickets restants: \${this.queue.length}\`);
+        
+        return \`✅ Ticket #\${ticket.id} traité avec succès\`;
+    }
+    
+    afficherQueue() {
+        if (this.queue.length === 0) {
+            return "Aucun ticket";
+        }
+        return this.queue.map((t, i) => \`\${i + 1}. #\${t.id}: \${t.titre}\`).join('\\n');
+    }
 }
 
-let tickets = ['#001', '#002', '#003'];
-console.log(traiterProchainTicket(tickets)); // 🎫 Traitement du ticket: #001
-console.log(tickets); // ['#002', '#003']
+// ▶️ EXÉCUTION:
+let tickets = new SystemeTickets();
+
+console.log(tickets.creerTicket('T001', 'Bug login'));
+// 🎫 Ticket #T001 créé: Bug login
+
+console.log(tickets.creerTicket('T002', 'Fonction manquante'));
+// 🎫 Ticket #T002 créé: Fonction manquante
+
+console.log(tickets.creerTicket('T003', 'Amélioration perf'));
+// 🎫 Ticket #T003 créé: Amélioration perf
+
+console.log(tickets.afficherQueue());
+// 1. #T001: Bug login
+// 2. #T002: Fonction manquante
+// 3. #T003: Amélioration perf
+
+console.log(tickets.traiterProchainTicket());
+// 🔧 Traitement du ticket #T001: Bug login
+// ⏱️ Tickets restants: 2
+// ✅ Ticket #T001 traité avec succès
+// Étape 1: Queue.length > 0 ? Oui
+// Étape 2: shift() supprime le premier (#T001)
+// Étape 3: Décale ['T002', 'T003'] vers la gauche
+// Résultat: Queue = [T002, T003]
+
+console.log(tickets.afficherQueue());
+// 1. #T002: Fonction manquante
+// 2. #T003: Amélioration perf
 \`\`\`
+
+| Aspect | Détails |
+|--------|---------|
+| 📝 Modifie le tableau? | ✅ OUI (raccourcit + décale) |
+| 📤 Retourne quoi? | L'élément supprimé (ou undefined) |
+| ⏱️ Complexité | O(n) - Plus lent (décalage) |
+| 💡 Utilisation | Files d'attente, FIFO |
 
 ## 🔍 Méthodes de Recherche
 
 ### 🎯 indexOf() et lastIndexOf()
 
+**Définition**: Recherche la position d'un élément dans le tableau.
+- `indexOf()` → Première occurrence
+- `lastIndexOf()` → Dernière occurrence
+
+**Syntaxe**: 
+- \`array.indexOf(element, startIndex)\`
+- \`array.lastIndexOf(element, startIndex)\`
+
+#### 🔍 Explication Détaillée
+
 \`\`\`javascript
+// 📊 Tableau avec doublons
 let couleurs = ['rouge', 'bleu', 'vert', 'bleu', 'jaune'];
 
-console.log(couleurs.indexOf('bleu')); // 1 (première occurrence)
-console.log(couleurs.lastIndexOf('bleu')); // 3 (dernière occurrence)
-console.log(couleurs.indexOf('violet')); // -1 (non trouvé)
+// ✨ indexOf() - Première occurrence
+console.log(couleurs.indexOf('bleu'));    // 1
+console.log(couleurs.indexOf('rouge'));   // 0
+console.log(couleurs.indexOf('violet'));  // -1 (non trouvé)
 
-// 🎨 Exemple: gestion de palette de couleurs
-function verifierCouleurDupliquee(palette, nouvelleCouleur) {
-    let index = palette.indexOf(nouvelleCouleur);
-    if (index !== -1) {
-        return \`⚠️ Couleur déjà présente à l'index \${index}\`;
-    }
-    palette.push(nouvelleCouleur);
-    return \`✅ Couleur \${nouvelleCouleur} ajoutée\`;
-}
+// ▶️ EXÉCUTION ÉTAPES indexOf():
+// Chercher 'bleu' depuis l'index 0
+// Étape 1: Index 0 = 'rouge' ≠ 'bleu' → continuer
+// Étape 2: Index 1 = 'bleu' === 'bleu' ✅ TROUVÉ!
+// Résultat: Retourne 1
 
-let palette = ['rouge', 'vert', 'bleu'];
-console.log(verifierCouleurDupliquee(palette, 'rouge')); // ⚠️ Couleur déjà présente à l'index 0
+// ✨ lastIndexOf() - Dernière occurrence
+console.log(couleurs.lastIndexOf('bleu'));  // 3 (dernière position)
+console.log(couleurs.lastIndexOf('rouge')); // 0 (seule occurrence)
+console.log(couleurs.lastIndexOf('violet')); // -1 (non trouvé)
+
+// ▶️ EXÉCUTION ÉTAPES lastIndexOf():
+// Chercher 'bleu' depuis la fin
+// Étape 1: Index 4 = 'jaune' ≠ 'bleu' → continuer
+// Étape 2: Index 3 = 'bleu' === 'bleu' ✅ TROUVÉ!
+// Résultat: Retourne 3 (ne cherche pas plus loin)
+
+// ▶️ Comparaison visuelle:
+// Array:  ['rouge',  'bleu',   'vert',  'bleu',  'jaune']
+// Index:   0         1        2        3       4
+//                    ↑ indexOf()        ↑ lastIndexOf()
 \`\`\`
 
-### 🔎 includes() - Vérifier la présence
+#### 🎯 Exemple Pratique: Gestion de Couleurs
 
 \`\`\`javascript
+// 🎨 Système de palette de couleurs
+class PaletteCouleurs {
+    constructor() {
+        this.couleurs = [];
+    }
+    
+    ajouterCouleur(couleur) {
+        // Vérifier si la couleur existe déjà
+        if (this.couleurs.indexOf(couleur) !== -1) {
+            return \`⚠️ La couleur '\${couleur}' est déjà dans la palette\`;
+        }
+        this.couleurs.push(couleur);
+        return \`✅ Couleur '\${couleur}' ajoutée\`;
+    }
+    
+    compterOccurrences(couleur) {
+        let premier = this.couleurs.indexOf(couleur);
+        if (premier === -1) {
+            return \`❌ Couleur '\${couleur}' non trouvée\`;
+        }
+        
+        let dernier = this.couleurs.lastIndexOf(couleur);
+        if (premier === dernier) {
+            return \`📊 La couleur '\${couleur}' apparaît 1 fois\`;
+        } else {
+            return \`📊 La couleur '\${couleur}' apparaît entre les index \${premier} et \${dernier}\`;
+        }
+    }
+    
+    remplacerCouleur(ancienne, nouvelle) {
+        let index = this.couleurs.indexOf(ancienne);
+        if (index !== -1) {
+            this.couleurs[index] = nouvelle;
+            return \`🔄 Couleur à l'index \${index} remplacée par '\${nouvelle}'\`;
+        }
+        return \`❌ Couleur '\${ancienne}' non trouvée\`;
+    }
+}
+
+// ▶️ EXÉCUTION:
+let palette = new PaletteCouleurs();
+
+console.log(palette.ajouterCouleur('rouge'));
+// ✅ Couleur 'rouge' ajoutée
+
+console.log(palette.ajouterCouleur('bleu'));
+// ✅ Couleur 'bleu' ajoutée
+
+console.log(palette.ajouterCouleur('rouge'));
+// Étape 1: indexOf('rouge') = 0 (trouvée)
+// Étape 2: 0 !== -1 ? Oui → Couleur existe
+// Résultat: "⚠️ La couleur 'rouge' est déjà dans la palette"
+
+console.log(palette.remplacerCouleur('rouge', 'violet'));
+// Étape 1: indexOf('rouge') = 0
+// Étape 2: 0 !== -1 ? Oui
+// Étape 3: couleurs[0] = 'violet'
+// Résultat: "🔄 Couleur à l'index 0 remplacée par 'violet'"
+\`\`\`
+
+| Aspect | indexOf() | lastIndexOf() |
+|--------|-----------|---------------|
+| 🔍 Cherche depuis | Début | Fin |
+| 📍 Retourne | 1ère position | Dernière position |
+| ⏱️ Complexité | O(n) | O(n) |
+| ❌ Non trouvé | Retourne -1 | Retourne -1 |
+
+---
+
+### 🔎 includes() - Vérifier la Présence
+
+**Définition**: Vérifie si un élément existe dans le tableau.
+
+**Syntaxe**: \`array.includes(element, startIndex)\`
+
+**Retourne**: \`true\` ou \`false\`
+
+#### 🔍 Explication Détaillée
+
+\`\`\`javascript
+// 📝 Tableau d'ingrédients
 let ingredients = ['farine', 'œufs', 'lait', 'sucre'];
 
-console.log(ingredients.includes('farine')); // true
-console.log(ingredients.includes('chocolat')); // false
+// ✨ Vérifier la présence
+console.log(ingredients.includes('farine'));     // true
+console.log(ingredients.includes('chocolat'));   // false
+console.log(ingredients.includes('sucre'));      // true
 
-// 🍰 Exemple: vérification d'allergènes
-function verifierAllergenes(ingredients, allergenes) {
-    let allergenesPresents = allergenes.filter(allergene => 
-        ingredients.includes(allergene)
-    );
-    
-    if (allergenesPresents.length > 0) {
-        return \`⚠️ Allergènes détectés: \${allergenesPresents.join(', ')}\`;
-    }
-    return "✅ Aucun allergène détecté";
-}
+// ▶️ EXÉCUTION ÉTAPES includes('œufs'):
+// Étape 1: Index 0 = 'farine' ≠ 'œufs' → continuer
+// Étape 2: Index 1 = 'œufs' === 'œufs' ✅ TROUVÉ!
+// Résultat: Retourne true (arrête la recherche)
 
-let recette = ['farine', 'œufs', 'lait', 'noix'];
-let allergenes = ['arachides', 'noix', 'gluten'];
-console.log(verifierAllergenes(recette, allergenes)); // ⚠️ Allergènes détectés: noix
+// 🎯 Différence: includes() vs indexOf()
+// includes() - Plus lisible pour YES/NO
+console.log(ingredients.includes('lait'));  // true (plus clair)
+// indexOf() - Retourne la position
+console.log(ingredients.indexOf('lait'));   // 2 (besoin position)
+
+// 📊 Avec objets (attention à l'égalité)
+let utilisateurs = [{id: 1}, {id: 2}];
+console.log(utilisateurs.includes({id: 1})); // false (objet différent)
+console.log(utilisateurs[0] === utilisateurs[0]); // true (même référence)
 \`\`\`
 
-### 🔍 find() et findIndex()
+#### 🎯 Exemple Pratique: Vérification d'Allergènes
 
 \`\`\`javascript
-let utilisateurs = [
-    {id: 1, nom: 'Alice', age: 25},
-    {id: 2, nom: 'Bob', age: 30},
-    {id: 3, nom: 'Charlie', age: 35}
-];
-
-// Trouver un utilisateur
-let utilisateur = utilisateurs.find(u => u.nom === 'Bob');
-console.log(utilisateur); // {id: 2, nom: 'Bob', age: 30}
-
-// Trouver l'index
-let index = utilisateurs.findIndex(u => u.age > 30);
-console.log(index); // 2
-
-// 👥 Exemple: système de gestion d'utilisateurs
-function rechercherUtilisateur(users, critere, valeur) {
-    let utilisateur = users.find(u => u[critere] === valeur);
-    if (utilisateur) {
-        return \`👤 Utilisateur trouvé: \${utilisateur.nom} (ID: \${utilisateur.id})\`;
+// 🍰 Système de détection d'allergènes
+class VerificateurRecette {
+    constructor() {
+        this.allergenes = ['arachides', 'noix', 'gluten', 'lait', 'œufs', 'fruits de mer'];
     }
-    return \`❌ Aucun utilisateur trouvé avec \${critere}: \${valeur}\`;
+    
+    verifierAllergenes(ingredients) {
+        // ▶️ Étape 1: Filtrer les ingrédients qui sont des allergènes
+        let allergenesDetectes = ingredients.filter(ing => 
+            this.allergenes.includes(ing)
+        );
+        
+        if (allergenesDetectes.length === 0) {
+            return "✅ Aucun allergène détecté - Recette sûre!";
+        }
+        
+        // ▶️ Étape 2: Lister les allergènes trouvés
+        let message = \`⚠️ Allergènes détectés (\${allergenesDetectes.length}):\\n\`;
+        allergenesDetectes.forEach(a => {
+            message += \`  • \${a}\\n\`;
+        });
+        return message;
+    }
+    
+    estSecuriseeEtApibreProtein(ingredients) {
+        // ▶️ Vérification spécifique pour l'allergie
+        let proteinesAllergie = ['arachides', 'noix'];
+        let hasAllergie = proteinesAllergie.some(p => ingredients.includes(p));
+        
+        return !hasAllergie; // true si sûr
+    }
 }
 
-console.log(rechercherUtilisateur(utilisateurs, 'nom', 'Alice'));
-// 👤 Utilisateur trouvé: Alice (ID: 1)
+// ▶️ EXÉCUTION:
+let verificateur = new VerificateurRecette();
+
+// Test 1: Recette simple
+let recette1 = ['farine', 'sucre', 'beurre'];
+console.log(verificateur.verifierAllergenes(recette1));
+// Étape 1: Filter cherche si 'farine' in allergenes
+// includes('farine') = false → pas inclus
+// includes('sucre') = false → pas inclus
+// includes('beurre') = false → pas inclus
+// allergenesDetectes = []
+// Résultat: "✅ Aucun allergène détecté - Recette sûre!"
+
+// Test 2: Recette avec allergène
+let recette2 = ['farine', 'noix', 'miel'];
+console.log(verificateur.verifierAllergenes(recette2));
+// Étape 1: includes('noix') = true ✅
+// allergenesDetectes = ['noix']
+// Résultat:
+// ⚠️ Allergènes détectés (1):
+//   • noix
+
+// Test 3: Recette complexe
+let recette3 = ['farine', 'œufs', 'lait', 'arachides', 'miel'];
+console.log(verificateur.verifierAllergenes(recette3));
+// Étape 1: 'œufs' in allergenes? true ✅
+// Étape 2: 'lait' in allergenes? true ✅
+// Étape 3: 'arachides' in allergenes? true ✅
+// allergenesDetectes = ['œufs', 'lait', 'arachides']
+// Résultat:
+// ⚠️ Allergènes détectés (3):
+//   • œufs
+//   • lait
+//   • arachides
 \`\`\`
+
+| Aspect | includes() |
+|--------|-----------|
+| 📤 Retourne | Boolean (true/false) |
+| 🔍 Cherche depuis | Index optionnel |
+| ⏱️ Complexité | O(n) |
+| ✅ Meilleur pour | Conditions YES/NO |
+| 💡 Lisibilité | Très bonne |
+
+## 🔍 Méthodes de Recherche Avancée
+
+### 🔎 find() et findIndex() - Chercher avec condition
+
+**Définition**: 
+- `find()` → Retourne le **premier élément** qui passe le test
+- `findIndex()` → Retourne l'**index** du premier élément qui passe le test
+
+**Syntaxe**: 
+- `array.find((element, index, array) => condition)`
+- `array.findIndex((element, index, array) => condition)`
+
+**Retourne**: 
+- `find()` → Élément ou `undefined`
+- `findIndex()` → Index ou `-1`
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 👥 Tableau d'objets utilisateurs
+let utilisateurs = [
+    {id: 1, nom: 'Alice', age: 25, actif: true},
+    {id: 2, nom: 'Bob', age: 30, actif: false},
+    {id: 3, nom: 'Charlie', age: 35, actif: true}
+];
+
+// ✨ find() - Retourne l'objet entier
+let utilisateur = utilisateurs.find(u => u.nom === 'Bob');
+console.log(utilisateur);
+// {id: 2, nom: 'Bob', age: 30, actif: false}
+
+// ▶️ EXÉCUTION ÉTAPES find():
+// Étape 1: Index 0 → u.nom 'Alice' === 'Bob' ? Non → continuer
+// Étape 2: Index 1 → u.nom 'Bob' === 'Bob' ? Oui ✅ TROUVÉ!
+// Résultat: Retourne l'objet {id: 2, nom: 'Bob', ...}
+
+// ✨ findIndex() - Retourne la position
+let index = utilisateurs.findIndex(u => u.age > 30);
+console.log(index); // 2 (Charlie est à l'index 2)
+
+// ▶️ EXÉCUTION ÉTAPES findIndex():
+// Étape 1: Index 0 → Alice.age (25) > 30 ? Non
+// Étape 2: Index 1 → Bob.age (30) > 30 ? Non
+// Étape 3: Index 2 → Charlie.age (35) > 30 ? Oui ✅
+// Résultat: Retourne 2
+
+// 🎯 Différence avec filter()
+let actifs = utilisateurs.filter(u => u.actif);
+// Retourne: [Alice, Charlie] (TOUS ceux qui sont actifs)
+
+let premierActif = utilisateurs.find(u => u.actif);
+// Retourne: {id: 1, nom: 'Alice', ...} (SEULEMENT le premier)
+```
+
+#### 🎯 Exemple Pratique: Système de Gestion d'Utilisateurs
+
+```javascript
+// 👥 Base de données utilisateurs
+class BaseDonneesUtilisateurs {
+    constructor() {
+        this.utilisateurs = [];
+    }
+    
+    ajouterUtilisateur(id, nom, email, role = 'user') {
+        // Vérifier que l'ID n'existe pas
+        if (this.utilisateurs.find(u => u.id === id)) {
+            return `❌ ID #${id} déjà utilisé`;
+        }
+        this.utilisateurs.push({
+            id, nom, email, role, 
+            inscrit: new Date().toLocaleDateString('fr-FR')
+        });
+        return `✅ Utilisateur '${nom}' ajouté`;
+    }
+    
+    rechercherParId(id) {
+        // find() pour récupérer l'utilisateur
+        let utilisateur = this.utilisateurs.find(u => u.id === id);
+        if (utilisateur) {
+            return `👤 Trouvé: ${utilisateur.nom} (${utilisateur.email})`;
+        }
+        return `❌ Utilisateur #${id} non trouvé`;
+    }
+    
+    rechercherParEmail(email) {
+        return this.utilisateurs.find(u => u.email === email);
+    }
+    
+    trouverIndexParNom(nom) {
+        // findIndex() pour obtenir la position
+        let index = this.utilisateurs.findIndex(u => u.nom === nom);
+        if (index !== -1) {
+            return `📍 L'utilisateur '${nom}' est à l'index ${index}`;
+        }
+        return `❌ Utilisateur '${nom}' non trouvé`;
+    }
+    
+    promouvoirUtilisateur(email) {
+        // Combiner find() + modification
+        let utilisateur = this.utilisateurs.find(u => u.email === email);
+        if (utilisateur) {
+            utilisateur.role = 'admin';
+            return `👑 L'utilisateur ${utilisateur.nom} est maintenant admin`;
+        }
+        return `❌ Utilisateur non trouvé`;
+    }
+    
+    afficherUtilisateurs() {
+        if (this.utilisateurs.length === 0) return "Aucun utilisateur";
+        return this.utilisateurs
+            .map((u, i) => `${i+1}. ${u.nom} (${u.email}) - ${u.role}`)
+            .join('\n');
+    }
+}
+
+// ▶️ EXÉCUTION:
+let db = new BaseDonneesUtilisateurs();
+
+console.log(db.ajouterUtilisateur(1, 'Alice', 'alice@mail.com'));
+// ✅ Utilisateur 'Alice' ajouté
+
+console.log(db.ajouterUtilisateur(2, 'Bob', 'bob@mail.com'));
+// ✅ Utilisateur 'Bob' ajouté
+
+console.log(db.ajouterUtilisateur(3, 'Charlie', 'charlie@mail.com', 'admin'));
+// ✅ Utilisateur 'Charlie' ajouté
+
+console.log(db.rechercherParId(2));
+// Étape 1: find(u => u.id === 2)
+// Étape 2: Itérer jusqu'à trouver id:2
+// Étape 3: Bob trouvé
+// Résultat: "👤 Trouvé: Bob (bob@mail.com)"
+
+console.log(db.trouverIndexParNom('Charlie'));
+// Étape 1: findIndex(u => u.nom === 'Charlie')
+// Étape 2: Parcourir jusqu'à index 2
+// Étape 3: Charlie trouvé à l'index 2
+// Résultat: "📍 L'utilisateur 'Charlie' est à l'index 2"
+
+console.log(db.promouvoirUtilisateur('alice@mail.com'));
+// Étape 1: find(u => u.email === 'alice@mail.com')
+// Étape 2: Trouver Alice
+// Étape 3: Modifier alice.role = 'admin'
+// Résultat: "👑 L'utilisateur Alice est maintenant admin"
+
+console.log(db.afficherUtilisateurs());
+// 1. Alice (alice@mail.com) - admin
+// 2. Bob (bob@mail.com) - user
+// 3. Charlie (charlie@mail.com) - admin
+```
+
+| Aspect | find() | findIndex() |
+|--------|--------|-----------|
+| 📤 Retourne | Élément entier | Index (nombre) |
+| ❌ Non trouvé | undefined | -1 |
+| 🎯 Utilisation | Récupérer l'objet | Connaître la position |
+| ⏱️ Complexité | O(n) | O(n) |
+| 💡 Cas d'usage | Chercher utilisateur, produit | Supprimer/modifier à l'index |
 
 ## ✂️ Méthodes d'Extraction et Modification
 
 ### 🎯 slice() - Extraction sans modification
 
-\`\`\`javascript
+**Définition**: Extrait une portion du tableau **sans modifier l'original**.
+
+**Syntaxe**: `array.slice(start, end)`
+- `start` → Index de départ (inclusif, par défaut 0)
+- `end` → Index de fin (exclusif, par défaut length)
+
+**Retourne**: Nouveau tableau avec les éléments extraits
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 📝 Tableau original
 let nombres = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-console.log(nombres.slice(2, 5)); // [2, 3, 4]
-console.log(nombres.slice(-3)); // [7, 8, 9]
-console.log(nombres.slice()); // Copie complète
+// ✨ AVANT: Original intact
+console.log(nombres); // [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
-// 📄 Exemple: pagination
-function paginer(donnees, page, taille) {
-    let debut = (page - 1) * taille;
-    let fin = debut + taille;
-    let pageActuelle = donnees.slice(debut, fin);
+// ▶️ slice(2, 5) - Du 3ème au 5ème élément
+let portion1 = nombres.slice(2, 5);
+console.log(portion1); // [2, 3, 4]
+console.log(nombres);  // Original inchangé! ✅
+
+// ▶️ EXÉCUTION ÉTAPES slice(2, 5):
+// Étape 1: start = 2 (index du 3ème élément)
+// Étape 2: end = 5 (index 5 n'est PAS inclus)
+// Étape 3: Créer un NOUVEAU tableau avec [index 2, 3, 4]
+// Résultat: [2, 3, 4], original intact
+
+// Autres variations
+console.log(nombres.slice(5));      // [5, 6, 7, 8, 9] - Du 5ème à la fin
+console.log(nombres.slice(-3));     // [7, 8, 9] - Les 3 derniers
+console.log(nombres.slice());       // [0, 1, 2, ...9] - Copie complète
+console.log(nombres.slice(2, 2));   // [] - Range vide
+
+// 📊 COMPARAISON slice vs splice:
+// slice()  → ✅ Ne modifie pas, retourne nouveau tableau
+// splice() → ✅ Modifie, retourne éléments supprimés
+```
+
+#### 🎯 Exemple Pratique: Système de Pagination
+
+```javascript
+// 📄 Pagination de contenu
+class SystemePagination {
+    constructor(donnees, tailleParPage = 5) {
+        this.donnees = donnees;
+        this.tailleParPage = tailleParPage;
+        this.pageActuelle = 1;
+    }
     
-    return {
-        page: page,
-        donnees: pageActuelle,
-        total: donnees.length,
-        pages: Math.ceil(donnees.length / taille)
-    };
+    obtenirPage(numero) {
+        // Valider le numéro de page
+        let totalPages = this.totalPages();
+        if (numero < 1 || numero > totalPages) {
+            return `❌ Page invalide (1-${totalPages})`;
+        }
+        
+        // slice() pour extraire les données de la page
+        let debut = (numero - 1) * this.tailleParPage;
+        let fin = debut + this.tailleParPage;
+        let pageData = this.donnees.slice(debut, fin);
+        
+        return {
+            numero: numero,
+            donnees: pageData,
+            total: this.donnees.length,
+            totalPages: totalPages,
+            affichage: `📄 Page ${numero}/${totalPages} (${pageData.length} éléments)`
+        };
+    }
+    
+    afficherPage(numero) {
+        let page = this.obtenirPage(numero);
+        if (typeof page === 'string') return page; // Message d'erreur
+        
+        let contenu = page.donnees
+            .map((d, i) => `  ${(numero-1)*this.tailleParPage + i + 1}. ${d}`)
+            .join('\n');
+        
+        return \`
+\${page.affichage}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\${contenu}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\`;
+    }
+    
+    totalPages() {
+        return Math.ceil(this.donnees.length / this.tailleParPage);
+    }
+    
+    obtenirPremiers(n) {
+        // slice() sans fin = premiers n éléments
+        return this.donnees.slice(0, n);
+    }
+    
+    obtenirDerniers(n) {
+        // slice() négatif = derniers n éléments
+        return this.donnees.slice(-n);
+    }
 }
 
-let articles = Array.from({length: 25}, (_, i) => \`Article \${i + 1}\`);
-console.log(paginer(articles, 2, 5));
-// { page: 2, donnees: ['Article 6', 'Article 7', 'Article 8', 'Article 9', 'Article 10'], total: 25, pages: 5 }
-\`\`\`
+// ▶️ EXÉCUTION:
+let articles = Array.from({length: 23}, (_, i) => \`Article \${i + 1}\`);
+let pagination = new SystemePagination(articles, 5);
+
+console.log(pagination.afficherPage(1));
+// 📄 Page 1/5 (5 éléments)
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//   1. Article 1
+//   2. Article 2
+//   3. Article 3
+//   4. Article 4
+//   5. Article 5
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+// Étape 1: numero = 1
+// Étape 2: debut = (1-1) * 5 = 0, fin = 0 + 5 = 5
+// Étape 3: slice(0, 5) = Articles 1-5
+// Résultat: Page 1 avec 5 articles
+
+console.log(pagination.afficherPage(3));
+// Étape 1: numero = 3
+// Étape 2: debut = (3-1) * 5 = 10, fin = 10 + 5 = 15
+// Étape 3: slice(10, 15) = Articles 11-15
+// Résultat: Page 3 avec articles 11-15
+
+console.log('Premiers 3:', pagination.obtenirPremiers(3));
+// Étape 1: slice(0, 3)
+// Résultat: [Article 1, Article 2, Article 3]
+
+console.log('Derniers 3:', pagination.obtenirDerniers(3));
+// Étape 1: slice(-3) = slice(20, 23)
+// Résultat: [Article 21, Article 22, Article 23]
+```
+
+| Aspect | slice() |
+|--------|---------|
+| 📝 Modifie le tableau? | ❌ NON |
+| 📤 Retourne quoi? | Nouveau tableau |
+| ⏱️ Complexité | O(n) |
+| 💡 Cas d'usage | Pagination, copie, extraction |
+| ⚠️ Attention | Indices négatifs comptent de la fin |
+
+---
 
 ### ✂️ splice() - Modification directe
 
-\`\`\`javascript
+**Définition**: Modifie le tableau en supprimant/ajoutant des éléments **à une position donnée**.
+
+**Syntaxe**: `array.splice(start, deleteCount, item1, item2, ...)`
+- `start` → Index où commencer
+- `deleteCount` → Nombre d'éléments à supprimer
+- `item1, item2, ...` → Éléments à ajouter (optionnel)
+
+**Retourne**: Tableau avec les éléments **supprimés**
+**Modifie**: ✅ OUI, le tableau original
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 📝 Tableau original
 let fruits = ['pomme', 'banane', 'orange', 'kiwi', 'mangue'];
 
-// Supprimer 2 éléments à partir de l'index 1
+// ✨ AVANT:
+console.log(fruits); // ['pomme', 'banane', 'orange', 'kiwi', 'mangue']
+
+// ▶️ splice(1, 2) - Supprimer 2 éléments à partir de l'index 1
 let supprimes = fruits.splice(1, 2);
-console.log(supprimes); // ['banane', 'orange']
-console.log(fruits); // ['pomme', 'kiwi', 'mangue']
+console.log(supprimes); // ['banane', 'orange'] (éléments supprimés)
+console.log(fruits);    // ['pomme', 'kiwi', 'mangue'] (tableau modifié!) ✅
 
-// Ajouter des éléments à l'index 2
-fruits.splice(2, 0, 'poire', 'raisin');
-console.log(fruits); // ['pomme', 'kiwi', 'poire', 'raisin', 'mangue']
+// ▶️ EXÉCUTION ÉTAPES splice(1, 2):
+// Étape 1: start = 1 (index 'banane')
+// Étape 2: deleteCount = 2 (supprimer 'banane' et 'orange')
+// Étape 3: Sauvegarder supprimés = ['banane', 'orange']
+// Étape 4: Modifier le tableau original
+//         ['pomme', 'kiwi', 'mangue']
+// Résultat: Retourne supprimés, modifie original
 
-// 🛒 Exemple: gestion de panier d'achat
+// ▶️ splice() avec AJOUT:
+let fruits2 = ['pomme', 'kiwi', 'mangue'];
+let ajout = fruits2.splice(1, 0, 'poire', 'raisin');
+console.log(ajout);   // [] (rien supprimé)
+console.log(fruits2); // ['pomme', 'poire', 'raisin', 'kiwi', 'mangue']
+
+// ▶️ EXÉCUTION ÉTAPES splice(1, 0, 'poire', 'raisin'):
+// Étape 1: start = 1
+// Étape 2: deleteCount = 0 (ne rien supprimer)
+// Étape 3: Insérer à l'index 1: 'poire', 'raisin'
+// Étape 4: Décaler les autres éléments
+// Résultat: Fruits avec poire et raisin insérés
+
+// ▶️ splice() REMPLACEMENT:
+let fruits3 = ['pomme', 'banane', 'orange', 'kiwi'];
+let remplacés = fruits3.splice(1, 2, 'fraise', 'bleuet');
+console.log(remplacés); // ['banane', 'orange']
+console.log(fruits3);   // ['pomme', 'fraise', 'bleuet', 'kiwi']
+
+// ▶️ EXÉCUTION ÉTAPES splice(1, 2, 'fraise', 'bleuet'):
+// Étape 1: Supprimer 2 éléments à partir de l'index 1
+// Étape 2: Ajouter 'fraise', 'bleuet' à la même position
+// Résultat: Remplacement effectué
+```
+
+#### 🎯 Exemple Pratique: Gestion de Panier d'Achat
+
+```javascript
+// 🛒 Panier avec gestion complète
 class PanierAchat {
     constructor() {
         this.articles = [];
     }
     
-    ajouterArticle(article) {
-        this.articles.push(article);
-        return \`🛒 \${article} ajouté au panier\`;
+    ajouterArticle(nom, prix, quantite = 1) {
+        this.articles.push({nom, prix, quantite});
+        return \`✅ '\${nom}' ajouté au panier\`;
     }
     
-    supprimerArticle(nom) {
-        let index = this.articles.indexOf(nom);
-        if (index !== -1) {
-            this.articles.splice(index, 1);
-            return \`🗑️ \${nom} supprimé du panier\`;
+    supprimerArticle(index) {
+        if (index < 0 || index >= this.articles.length) {
+            return \`❌ Article invalide\`;
         }
-        return \`❌ \${nom} non trouvé dans le panier\`;
+        
+        // splice() pour supprimer à cet index
+        let supprime = this.articles.splice(index, 1);
+        return \`🗑️ '\${supprime[0].nom}' supprimé du panier\`;
     }
     
-    remplacerArticle(ancien, nouveau) {
-        let index = this.articles.indexOf(ancien);
-        if (index !== -1) {
-            this.articles.splice(index, 1, nouveau);
-            return \`🔄 \${ancien} remplacé par \${nouveau}\`;
+    remplacerArticle(index, nouvelArticle) {
+        if (index < 0 || index >= this.articles.length) {
+            return \`❌ Index invalide\`;
         }
-        return \`❌ \${ancien} non trouvé\`;
+        
+        // splice() avec remplacement: supprimer 1, ajouter 1
+        let ancien = this.articles.splice(index, 1, nouvelArticle);
+        return \`🔄 '\${ancien[0].nom}' remplacé par '\${nouvelArticle.nom}'\`;
+    }
+    
+    modifierQuantite(index, nouvelleQuantite) {
+        if (index < 0 || index >= this.articles.length) {
+            return \`❌ Index invalide\`;
+        }
+        
+        let ancien = this.articles[index].quantite;
+        this.articles[index].quantite = nouvelleQuantite;
+        return \`📦 Quantité de '\${this.articles[index].nom}' changée: \${ancien} → \${nouvelleQuantite}\`;
+    }
+    
+    insererAvant(index, nouvelArticle) {
+        // splice(index, 0, ...) pour insérer sans supprimer
+        this.articles.splice(index, 0, nouvelArticle);
+        return \`📥 '\${nouvelArticle.nom}' inséré avant l'article \${index}\`;
+    }
+    
+    afficherPanier() {
+        if (this.articles.length === 0) return '🛒 Panier vide';
+        
+        let total = 0;
+        let contenu = this.articles
+            .map((a, i) => {
+                let sousTotal = a.prix * a.quantite;
+                total += sousTotal;
+                return \`  \${i+1}. \${a.nom} - \${a.prix}€ × \${a.quantite} = \${sousTotal}€\`;
+            })
+            .join('\n');
+        
+        return \`🛒 Panier (\${this.articles.length} articles)
+\${contenu}
+━━━━━━━━━━━━━━━━━━━━
+💰 Total: \${total}€\`;
     }
 }
 
+// ▶️ EXÉCUTION:
 let panier = new PanierAchat();
-panier.ajouterArticle('Pain');
-panier.ajouterArticle('Lait');
-console.log(panier.remplacerArticle('Lait', 'Lait bio')); // 🔄 Lait remplacé par Lait bio
-\`\`\`
 
-## 🔗 Méthodes de Jointure et Division
+console.log(panier.ajouterArticle('Laptop', 800));
+// ✅ 'Laptop' ajouté au panier
 
-### 🔗 join() - Convertir en chaîne
+console.log(panier.ajouterArticle('Souris', 25));
+// ✅ 'Souris' ajouté au panier
 
-\`\`\`javascript
+console.log(panier.ajouterArticle('Clavier', 75));
+// ✅ 'Clavier' ajouté au panier
+
+console.log(panier.afficherPanier());
+// 🛒 Panier (3 articles)
+//   1. Laptop - 800€ × 1 = 800€
+//   2. Souris - 25€ × 1 = 25€
+//   3. Clavier - 75€ × 1 = 75€
+// ━━━━━━━━━━━━━━━━━━━━
+// 💰 Total: 900€
+
+console.log(panier.modifierQuantite(0, 2));
+// Étape 1: Index 0 = 'Laptop'
+// Étape 2: Changer quantité 1 → 2
+// Résultat: "📦 Quantité de 'Laptop' changée: 1 → 2"
+
+console.log(panier.supprimerArticle(1));
+// Étape 1: Index 1 = 'Souris'
+// Étape 2: splice(1, 1) supprime 'Souris'
+// Résultat: "🗑️ 'Souris' supprimé du panier"
+
+console.log(panier.insererAvant(1, {nom: 'Écran', prix: 300, quantite: 1}));
+// Étape 1: Index 1 = position entre Laptop et Clavier
+// Étape 2: splice(1, 0, ...) insère sans supprimer
+// Résultat: "📥 'Écran' inséré avant l'article 1"
+
+console.log(panier.afficherPanier());
+// 🛒 Panier (3 articles)
+//   1. Laptop - 800€ × 2 = 1600€
+//   2. Écran - 300€ × 1 = 300€
+//   3. Clavier - 75€ × 1 = 75€
+// ━━━━━━━━━━━━━━━━━━━━
+// 💰 Total: 1975€
+```
+
+| Aspect | splice() |
+|--------|----------|
+| 📝 Modifie le tableau? | ✅ OUI |
+| 📤 Retourne quoi? | Éléments supprimés |
+| ⏱️ Complexité | O(n) |
+| 💡 Cas d'usage | Modifier, supprimer, insérer |
+| ⚠️ Attention | Modifie l'original! |
+
+---
+
+**🔑 Différence slice() vs splice():**
+- **slice()** → 📖 Lire sans modifier (immutable)
+- **splice()** → ✏️ Modifier directement (mutable)
+
+## 🔗 Méthodes de Jointure et Fusion
+
+### 🔗 join() - Convertir en Chaîne
+
+**Définition**: Combine tous les éléments du tableau en une **seule chaîne de caractères**.
+
+**Syntaxe**: `array.join(separator)`
+- `separator` → Séparateur entre éléments (par défaut: ",")
+
+**Retourne**: Chaîne de caractères
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 📝 Tableau de mots
 let mots = ['Bonjour', 'le', 'monde'];
-console.log(mots.join(' ')); // "Bonjour le monde"
-console.log(mots.join('-')); // "Bonjour-le-monde"
-console.log(mots.join('')); // "Bonjourlemonde"
 
-// 🏷️ Exemple: génération de tags HTML
-function genererListeHTML(elements, type = 'ul') {
-    let items = elements.map(element => \`  <li>\${element}</li>\`);
-    return \`<\${type}>\\n\${items.join('\\n')}\\n</\${type}>\`;
+// ✨ Différents séparateurs
+console.log(mots.join(' '));    // "Bonjour le monde"
+console.log(mots.join('-'));    // "Bonjour-le-monde"
+console.log(mots.join(''));     // "Bonjourlemonde"
+console.log(mots.join(', '));   // "Bonjour, le, monde"
+console.log(mots.join(' | '));  // "Bonjour | le | monde"
+
+// ▶️ EXÉCUTION ÉTAPES join(' '):
+// Étape 1: Prendre le 1er élément 'Bonjour'
+// Étape 2: Ajouter séparateur ' ' → "Bonjour "
+// Étape 3: Ajouter 2e élément 'le' → "Bonjour le"
+// Étape 4: Ajouter séparateur ' ' → "Bonjour le "
+// Étape 5: Ajouter 3e élément 'monde' → "Bonjour le monde"
+// Résultat: "Bonjour le monde"
+
+// 📊 Cas spéciaux
+let nombres = [1, 2, 3, 4, 5];
+console.log(nombres.join(''));       // "12345"
+console.log(nombres.join('+'));      // "1+2+3+4+5"
+console.log(nombres.join(' < '));    // "1 < 2 < 3 < 4 < 5"
+
+let tableau = [['a', 'b'], ['c', 'd']];
+console.log(tableau.join('/'));      // "a,b/c,d" (toString sur imbriqués)
+```
+
+#### 🎯 Exemple Pratique: Générateur de HTML et CSV
+
+```javascript
+// 🏷️ Générateur HTML/CSV depuis tableaux
+class GenerateurContenu {
+    constructor() {}
+    
+    genererListeHTML(elements, type = 'ul') {
+        // Créer les items avec join()
+        let items = elements.map(el => \`  <li>\${el}</li>\`);
+        let contenuListe = items.join('\n');
+        
+        return \`<\${type}>\n\${contenuListe}\n</\${type}>\`;
+    }
+    
+    genererTableauHTML(donnees) {
+        // Chaque ligne avec join()
+        let lignes = donnees.map(ligne => {
+            let cellules = ligne.map(cellule => \`<td>\${cellule}</td>\`);
+            return \`<tr>\${cellules.join('')}</tr>\`;
+        });
+        
+        return \`<table border="1">\n\${lignes.join('\n')}\n</table>\`;
+    }
+    
+    genererCSV(donnees) {
+        // Chaque ligne séparée par virgule
+        let lignes = donnees.map(ligne => {
+            // Échapper les guillemets et joindre avec virgules
+            return ligne
+                .map(cell => \`"\${cell}"\`)
+                .join(',');
+        });
+        
+        return lignes.join('\n');
+    }
+    
+    afficherChemin(dossiers) {
+        // Chemin de fichier
+        return dossiers.join('/');
+    }
+    
+    afficherAdresseIP(octets) {
+        // Adresse IP avec points
+        return octets.join('.');
+    }
+    
+    afficherDate(parties) {
+        // Date formatée
+        return parties.join('/');
+    }
 }
 
-let taches = ['Faire les courses', 'Nettoyer la maison', 'Préparer le dîner'];
-console.log(genererListeHTML(taches));
-/*
-<ul>
-  <li>Faire les courses</li>
-  <li>Nettoyer la maison</li>
-  <li>Préparer le dîner</li>
-</ul>
-*/
-\`\`\`
+// ▶️ EXÉCUTION:
+let gen = new GenerateurContenu();
 
-### 🔄 concat() - Fusionner des tableaux
+// Liste HTML
+console.log(gen.genererListeHTML(['Faire les courses', 'Nettoyer', 'Préparer dîner']));
+// <ul>
+//   <li>Faire les courses</li>
+//   <li>Nettoyer</li>
+//   <li>Préparer dîner</li>
+// </ul>
 
-\`\`\`javascript
+// Étape 1: map() crée ['<li>Faire...</li>', '<li>Nettoyer</li>', ...]
+// Étape 2: join('\n') combine avec retours à la ligne
+// Résultat: HTML bien formaté
+
+// Tableau HTML
+let donnees = [
+    ['Alice', '25', 'Actif'],
+    ['Bob', '30', 'Inactif'],
+    ['Charlie', '35', 'Actif']
+];
+console.log(gen.genererTableauHTML(donnees));
+// <table border="1">
+// <tr><td>Alice</td><td>25</td><td>Actif</td></tr>
+// <tr><td>Bob</td><td>30</td><td>Inactif</td></tr>
+// <tr><td>Charlie</td><td>35</td><td>Actif</td></tr>
+// </table>
+
+// CSV (données structurées)
+console.log(gen.genererCSV(donnees));
+// "Alice","25","Actif"
+// "Bob","30","Inactif"
+// "Charlie","35","Actif"
+
+// Chemin système
+console.log(gen.afficherChemin(['dossiers', 'projets', 'js', 'fichier.js']));
+// "dossiers/projets/js/fichier.js"
+// Étape 1: ['dossiers', 'projets', 'js', 'fichier.js']
+// Étape 2: join('/') combine avec slash
+// Résultat: "dossiers/projets/js/fichier.js"
+
+// Adresse IP
+console.log(gen.afficherAdresseIP([192, 168, 1, 1]));
+// "192.168.1.1"
+
+// Date
+console.log(gen.afficherDate([17, 'décembre', 2024]));
+// "17/décembre/2024"
+```
+
+| Aspect | join() |
+|--------|--------|
+| 📤 Retourne | Chaîne de caractères |
+| 📝 Modifie le tableau? | ❌ NON |
+| ⏱️ Complexité | O(n) |
+| 💡 Cas d'usage | HTML, CSV, chemins, affichage |
+| ✨ Inverse de | split() |
+
+---
+
+### 🔀 concat() - Fusionner des Tableaux
+
+**Définition**: Combine plusieurs tableaux en un **nouveau tableau sans modifier les originaux**.
+
+**Syntaxe**: `array.concat(array1, array2, ...)`
+
+**Retourne**: Nouveau tableau avec tous les éléments fusionnés
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 📝 Tableaux originaux
 let arr1 = [1, 2, 3];
 let arr2 = [4, 5, 6];
 let arr3 = [7, 8, 9];
 
-let fusion = arr1.concat(arr2, arr3);
-console.log(fusion); // [1, 2, 3, 4, 5, 6, 7, 8, 9]
+// ✨ AVANT:
+console.log(arr1); // [1, 2, 3]
+console.log(arr2); // [4, 5, 6]
+console.log(arr3); // [7, 8, 9]
 
-// 📊 Exemple: fusion de données de différentes sources
-function fusionnerDonnees(...sources) {
-    let donneesFusionnees = [];
-    sources.forEach((source, index) => {
-        console.log(\`📥 Fusion source \${index + 1}: \${source.length} éléments\`);
-        donneesFusionnees = donneesFusionnees.concat(source);
-    });
-    return {
-        total: donneesFusionnees.length,
-        donnees: donneesFusionnees
-    };
+// ▶️ concat() - Fusionner sans modifier
+let fusion = arr1.concat(arr2, arr3);
+console.log(fusion);  // [1, 2, 3, 4, 5, 6, 7, 8, 9]
+console.log(arr1);    // [1, 2, 3] - INCHANGÉ ✅
+console.log(arr2);    // [4, 5, 6] - INCHANGÉ ✅
+
+// ▶️ EXÉCUTION ÉTAPES concat(arr2, arr3):
+// Étape 1: Copier arr1 → [1, 2, 3]
+// Étape 2: Ajouter tous les éléments de arr2 → [1, 2, 3, 4, 5, 6]
+// Étape 3: Ajouter tous les éléments de arr3 → [1, 2, 3, 4, 5, 6, 7, 8, 9]
+// Résultat: Nouveau tableau, originaux intacts
+
+// 📊 Variantes de concat()
+console.log([1, 2].concat([3, 4], 5, [6, 7]));
+// [1, 2, 3, 4, 5, 6, 7]
+// Peut mélanger tableaux et scalaires
+
+// concat() avec éléments individuels
+console.log([1, 2].concat(3, 4, 5));
+// [1, 2, 3, 4, 5]
+
+// concat() imbriqué
+let nested = [1, 2].concat([3, [4, 5]], 6);
+console.log(nested);
+// [1, 2, 3, [4, 5], 6] - Les sous-tableaux restent imbriqués
+```
+
+#### 🎯 Exemple Pratique: Système de Fusion de Données
+
+```javascript
+// 📊 Agrégation de données de plusieurs sources
+class AgregateurDonnees {
+    constructor() {
+        this.sources = {};
+    }
+    
+    ajouterSource(nom, donnees) {
+        this.sources[nom] = donnees;
+        return \`✅ Source '\${nom}' ajoutée (\${donnees.length} éléments)\`;
+    }
+    
+    fusionnerTout() {
+        // Récupérer tous les tableaux des sources
+        let tousLesDonnees = [];
+        
+        for (let nom in this.sources) {
+            tousLesDonnees = tousLesDonnees.concat(this.sources[nom]);
+        }
+        
+        return tousLesDonnees;
+    }
+    
+    fusionnerSources(...nomsSource) {
+        // Fusionner seulement certaines sources
+        let resultat = [];
+        
+        for (let nom of nomsSource) {
+            if (this.sources[nom]) {
+                resultat = resultat.concat(this.sources[nom]);
+            }
+        }
+        
+        return resultat;
+    }
+    
+    afficherStatistiques() {
+        console.log('📊 Sources disponibles:');
+        for (let nom in this.sources) {
+            console.log(\`  • \${nom}: \${this.sources[nom].length} éléments\`);
+        }
+        
+        let tousLesDonnees = this.fusionnerTout();
+        console.log(\`✨ Total fusionné: \${tousLesDonnees.length} éléments\`);
+    }
 }
 
-let ventes2023 = [100, 150, 200];
-let ventes2024 = [180, 220, 250];
-let ventesPromo = [50, 75];
+// ▶️ EXÉCUTION:
+let agreg = new AgregateurDonnees();
 
-console.log(fusionnerDonnees(ventes2023, ventes2024, ventesPromo));
-\`\`\`
+// Ajouter données de différentes sources
+let ventes2023 = [100, 150, 200, 120];
+let ventes2024 = [180, 220, 250, 190];
+let ventesPromo = [50, 75, 60];
+
+console.log(agreg.ajouterSource('Ventes 2023', ventes2023));
+// ✅ Source 'Ventes 2023' ajoutée (4 éléments)
+
+console.log(agreg.ajouterSource('Ventes 2024', ventes2024));
+// ✅ Source 'Ventes 2024' ajoutée (4 éléments)
+
+console.log(agreg.ajouterSource('Promos', ventesPromo));
+// ✅ Source 'Promos' ajoutée (3 éléments)
+
+console.log(agreg.fusionnerTout());
+// [100, 150, 200, 120, 180, 220, 250, 190, 50, 75, 60]
+// Étape 1: Initialiser resultat = []
+// Étape 2: concat(ventes2023) → [100, 150, 200, 120]
+// Étape 3: concat(ventes2024) → [100, 150, 200, 120, 180, 220, 250, 190]
+// Étape 4: concat(ventesPromo) → [100, 150, 200, 120, 180, 220, 250, 190, 50, 75, 60]
+// Résultat: Tous les éléments combinés
+
+console.log(agreg.fusionnerSources('Ventes 2024', 'Promos'));
+// [180, 220, 250, 190, 50, 75, 60]
+// Étape 1: Fusionner seulement 2024 et Promos
+// Résultat: Fusion partielle
+
+agreg.afficherStatistiques();
+// 📊 Sources disponibles:
+//   • Ventes 2023: 4 éléments
+//   • Ventes 2024: 4 éléments
+//   • Promos: 3 éléments
+// ✨ Total fusionné: 11 éléments
+
+// 🎯 Cas d'usage réel: Combiner arrays de réponses API
+let reponseAPI1 = [
+    {id: 1, nom: 'Alice', age: 25},
+    {id: 2, nom: 'Bob', age: 30}
+];
+
+let reponseAPI2 = [
+    {id: 3, nom: 'Charlie', age: 35},
+    {id: 4, nom: 'Diana', age: 28}
+];
+
+let tousLesUtilisateurs = reponseAPI1.concat(reponseAPI2);
+console.log(\`👥 Total utilisateurs fusionnés: \${tousLesUtilisateurs.length}\`);
+// Étape 1: concat() combine les deux réponses
+// Résultat: [id:1, id:2, id:3, id:4] - 4 utilisateurs
+```
+
+| Aspect | concat() |
+|--------|----------|
+| 📤 Retourne | Nouveau tableau |
+| 📝 Modifie? | ❌ NON (immutable) |
+| ⏱️ Complexité | O(n+m) |
+| 💡 Cas d'usage | Fusionner tableaux, combiner données |
+| ⚠️ Attention | Imbrication peu profonde |
+
+---
+
+**🔑 Différence join() vs concat():**
+- **join()** → Convertit tableau en chaîne
+- **concat()** → Fusionne tableaux ensemble
 
 ## 🔄 Méthodes de Transformation
 
 ### 🗺️ map() - Transformer chaque élément
 
-\`\`\`javascript
-let nombres = [1, 2, 3, 4, 5];
-let carres = nombres.map(n => n * n);
-console.log(carres); // [1, 4, 9, 16, 25]
+**Définition**: Crée un **nouveau tableau** en appliquant une fonction à chaque élément.
 
-// 💰 Exemple: calcul de prix avec TVA
-function calculerPrixTTC(prixHT, tauxTVA = 0.20) {
-    return prixHT.map(prix => ({
-        ht: prix,
-        tva: +(prix * tauxTVA).toFixed(2),
-        ttc: +(prix * (1 + tauxTVA)).toFixed(2)
-    }));
+**Syntaxe**: `array.map((element, index, array) => transformation)`
+
+**Retourne**: Nouveau tableau avec les éléments transformés
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 📝 Tableau original
+let nombres = [1, 2, 3, 4, 5];
+
+// ✨ Transformer tous les éléments
+let carres = nombres.map(n => n * n);
+console.log(carres);  // [1, 4, 9, 16, 25]
+console.log(nombres); // [1, 2, 3, 4, 5] - INCHANGÉ ✅
+
+// ▶️ EXÉCUTION ÉTAPES map(n => n * n):
+// Étape 1: n = 1 → 1 * 1 = 1
+// Étape 2: n = 2 → 2 * 2 = 4
+// Étape 3: n = 3 → 3 * 3 = 9
+// Étape 4: n = 4 → 4 * 4 = 16
+// Étape 5: n = 5 → 5 * 5 = 25
+// Résultat: [1, 4, 9, 16, 25]
+
+// 📊 Variantes de map()
+let prix = [10, 25, 50];
+let avecTVA = prix.map(p => p * 1.20);  // Appliquer TVA 20%
+console.log(avecTVA); // [12, 30, 60]
+
+let textes = ['hello', 'world', 'map'];
+let majuscules = textes.map(t => t.toUpperCase());
+console.log(majuscules); // ['HELLO', 'WORLD', 'MAP']
+
+// Accès à index et array
+let indexedArray = [10, 20, 30].map((val, i) => \`Index \${i}: \${val}\`);
+console.log(indexedArray);
+// ['Index 0: 10', 'Index 1: 20', 'Index 2: 30']
+```
+
+#### 🎯 Exemple Pratique: Système de Calcul avec TVA
+
+```javascript
+// 💰 Système de gestion de prix avec TVA
+class SystemePrix {
+    constructor(tauxTVA = 0.20) {
+        this.tauxTVA = tauxTVA;
+        this.articles = [];
+    }
+    
+    ajouterArticle(nom, prixHT) {
+        this.articles.push({nom, prixHT});
+        return \`✅ '\${nom}' ajouté\`;
+    }
+    
+    calculerTTC() {
+        // map() pour transformer tous les prix
+        return this.articles.map(article => ({
+            nom: article.nom,
+            prixHT: article.prixHT,
+            montantTVA: +(article.prixHT * this.tauxTVA).toFixed(2),
+            prixTTC: +(article.prixHT * (1 + this.tauxTVA)).toFixed(2)
+        }));
+    }
+    
+    obtenirNomsPrix() {
+        // map() pour extraire certaines propriétés
+        return this.articles.map(a => \`\${a.nom}: \${a.prixHT}€ HT\`);
+    }
+    
+    appliquerRemise(pourcentage) {
+        // map() avec calcul de remise
+        return this.articles.map(a => ({
+            nom: a.nom,
+            original: a.prixHT,
+            remise: +(a.prixHT * pourcentage / 100).toFixed(2),
+            prix_final: +(a.prixHT * (1 - pourcentage / 100)).toFixed(2)
+        }));
+    }
+    
+    afficherFacture() {
+        let ttcs = this.calculerTTC();
+        let total = ttcs.reduce((sum, a) => sum + a.prixTTC, 0);
+        
+        let lignes = ttcs.map(a => 
+            \`  \${a.nom.padEnd(20)} \${a.prixHT.toString().padStart(8)}€ + \${a.montantTVA.toString().padStart(6)}€ = \${a.prixTTC.toString().padStart(8)}€\`
+        );
+        
+        return \`
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                   FACTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\${lignes.join('\n')}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                TOTAL TTC: \${total}€
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\`;
+    }
 }
 
-let prix = [10, 25, 50, 100];
-console.log(calculerPrixTTC(prix));
-/*
-[
-  { ht: 10, tva: 2, ttc: 12 },
-  { ht: 25, tva: 5, ttc: 30 },
-  { ht: 50, tva: 10, ttc: 60 },
-  { ht: 100, tva: 20, ttc: 120 }
-]
-*/
-\`\`\`
+// ▶️ EXÉCUTION:
+let systeme = new SystemePrix(0.20);
+
+systeme.ajouterArticle('Laptop', 800);
+systeme.ajouterArticle('Souris', 25);
+systeme.ajouterArticle('Clavier', 75);
+
+console.log(systeme.calculerTTC());
+// Étape 1: Parcourir articles
+// Étape 2: Pour chaque article, calculer TVA et TTC avec map()
+// Résultat:
+// [
+//   { nom: 'Laptop', prixHT: 800, montantTVA: 160, prixTTC: 960 },
+//   { nom: 'Souris', prixHT: 25, montantTVA: 5, prixTTC: 30 },
+//   { nom: 'Clavier', prixHT: 75, montantTVA: 15, prixTTC: 90 }
+// ]
+
+console.log(systeme.appliquerRemise(10));
+// Étape 1: map() applique 10% de remise à tous
+// Résultat: Articles avec remise calculée
+
+console.log(systeme.afficherFacture());
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//                    FACTURE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//   Laptop                 800€ +    160€ =    960€
+//   Souris                  25€ +      5€ =     30€
+//   Clavier                 75€ +     15€ =     90€
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//                 TOTAL TTC: 1080€
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
+
+| Aspect | map() |
+|--------|-------|
+| 📤 Retourne | Nouveau tableau |
+| 📝 Modifie? | ❌ NON |
+| ⏱️ Complexité | O(n) |
+| 💡 Cas d'usage | Transformer, extraire, calculer |
+| 🔄 Résultat | Même longueur que l'original |
+
+---
 
 ### 🔍 filter() - Filtrer les éléments
 
-\`\`\`javascript
+**Définition**: Crée un **nouveau tableau** avec seulement les éléments qui passent un test.
+
+**Syntaxe**: `array.filter((element, index, array) => condition)`
+
+**Retourne**: Nouveau tableau (peut être plus petit)
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 📝 Tableau original
 let ages = [12, 18, 25, 16, 30, 14, 22];
+
+// ✨ Filtrer les majeurs
 let majeurs = ages.filter(age => age >= 18);
 console.log(majeurs); // [18, 25, 30, 22]
+console.log(ages);    // [12, 18, 25, 16, 30, 14, 22] - INCHANGÉ ✅
 
-// 🛍️ Exemple: filtrage de produits
-function filtrerProduits(produits, criteres) {
-    return produits.filter(produit => {
-        if (criteres.prixMax && produit.prix > criteres.prixMax) return false;
-        if (criteres.prixMin && produit.prix < criteres.prixMin) return false;
-        if (criteres.categorie && produit.categorie !== criteres.categorie) return false;
-        if (criteres.enStock && !produit.stock) return false;
-        return true;
-    });
+// ▶️ EXÉCUTION ÉTAPES filter(age => age >= 18):
+// Étape 1: age = 12 → 12 >= 18 ? Non → exclure
+// Étape 2: age = 18 → 18 >= 18 ? Oui ✅ → inclure
+// Étape 3: age = 25 → 25 >= 18 ? Oui ✅ → inclure
+// Étape 4: age = 16 → 16 >= 18 ? Non → exclure
+// Étape 5: age = 30 → 30 >= 18 ? Oui ✅ → inclure
+// Étape 6: age = 14 → 14 >= 18 ? Non → exclure
+// Étape 7: age = 22 → 22 >= 18 ? Oui ✅ → inclure
+// Résultat: [18, 25, 30, 22]
+
+// 📊 Variantes de filter()
+let nombres = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+let pairs = nombres.filter(n => n % 2 === 0);
+console.log(pairs); // [2, 4, 6, 8, 10]
+
+let mots = ['chat', 'lion', 'chat', 'tigre', 'chat'];
+let sansCat = mots.filter(m => m !== 'chat');
+console.log(sansCat); // ['lion', 'tigre']
+```
+
+#### 🎯 Exemple Pratique: Système de Filtrage de Produits
+
+```javascript
+// 🛍️ E-commerce avec filtrage avancé
+class CatalogueEcommerce {
+    constructor() {
+        this.produits = [];
+    }
+    
+    ajouterProduit(nom, prix, categorie, stock) {
+        this.produits.push({nom, prix, categorie, stock});
+        return \`✅ Produit '\${nom}' ajouté\`;
+    }
+    
+    filtrerParPrix(prixMin, prixMax) {
+        // filter() pour chercher par gamme de prix
+        return this.produits.filter(p => 
+            p.prix >= prixMin && p.prix <= prixMax
+        );
+    }
+    
+    filtrerParCategorie(categorie) {
+        // filter() pour chercher par catégorie
+        return this.produits.filter(p => p.categorie === categorie);
+    }
+    
+    obtenirEnStock() {
+        // filter() pour seulement les produits disponibles
+        return this.produits.filter(p => p.stock > 0);
+    }
+    
+    obtenirSoldes() {
+        // filter() pour les produits à moins de 30€
+        return this.produits.filter(p => p.prix < 30);
+    }
+    
+    recherche(criteres) {
+        // filter() avec conditions multiples
+        return this.produits.filter(produit => {
+            if (criteres.prixMax && produit.prix > criteres.prixMax) return false;
+            if (criteres.prixMin && produit.prix < criteres.prixMin) return false;
+            if (criteres.categorie && produit.categorie !== criteres.categorie) return false;
+            if (criteres.enStock && produit.stock === 0) return false;
+            return true;
+        });
+    }
+    
+    afficherResultats(produits, titre) {
+        let affichage = \`
+📋 \${titre} (\${produits.length} produits trouvés)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\`;
+        
+        if (produits.length === 0) {
+            return affichage + '\n❌ Aucun produit correspondant\n';
+        }
+        
+        let lignes = produits.map(p => 
+            \`  • \${p.nom.padEnd(20)} \${p.prix}€ - \${p.categorie.padEnd(15)} [\${p.stock > 0 ? '📦 En stock' : '❌ Rupture'}]\`
+        );
+        
+        return affichage + '\n' + lignes.join('\n') + '\n';
+    }
 }
 
-let produits = [
-    {nom: 'Laptop', prix: 800, categorie: 'Électronique', stock: true},
-    {nom: 'Souris', prix: 25, categorie: 'Électronique', stock: false},
-    {nom: 'Livre', prix: 15, categorie: 'Culture', stock: true},
-    {nom: 'Casque', prix: 150, categorie: 'Électronique', stock: true}
-];
+// ▶️ EXÉCUTION:
+let shop = new CatalogueEcommerce();
 
-console.log(filtrerProduits(produits, {prixMax: 200, enStock: true}));
-// Produits <= 200€ et en stock
-\`\`\`
+shop.ajouterProduit('Laptop Dell', 800, 'Électronique', 5);
+shop.ajouterProduit('Souris Logitech', 25, 'Accessoires', 15);
+shop.ajouterProduit('Livre JavaScript', 35, 'Livres', 20);
+shop.ajouterProduit('Écran 27"', 250, 'Électronique', 3);
+shop.ajouterProduit('Clavier Mécanique', 120, 'Accessoires', 0);
+shop.ajouterProduit('Webcam USB', 45, 'Accessoires', 8);
+
+// Filtrer par prix
+let aAbordable = shop.filtrerParPrix(0, 50);
+console.log(shop.afficherResultats(aAbordable, 'Produits de 0-50€'));
+// Étape 1: filter() applique condition p.prix >= 0 && p.prix <= 50
+// Étape 2: Sélectionner Souris (25€), Livre (35€), Webcam (45€)
+// Résultat: 3 produits
+
+// Filtrer par catégorie
+let accessoires = shop.filtrerParCategorie('Accessoires');
+console.log(shop.afficherResultats(accessoires, 'Tous les Accessoires'));
+
+// Filtrer les en stock
+let enStock = shop.obtenirEnStock();
+console.log(shop.afficherResultats(enStock, 'Produits en stock'));
+
+// Recherche complexe
+let resultat = shop.recherche({
+    prixMax: 200,
+    categorie: 'Électronique',
+    enStock: true
+});
+console.log(shop.afficherResultats(resultat, 'Électronique < 200€ en stock'));
+// Étape 1: filter() applique 3 conditions
+// Étape 2: Vérifier chaque produit
+// Résultat: Écran 27" (250€ ne passe pas la condition prixMax!)
+```
+
+| Aspect | filter() |
+|--------|----------|
+| 📤 Retourne | Nouveau tableau (plus petit) |
+| 📝 Modifie? | ❌ NON |
+| ⏱️ Complexité | O(n) |
+| 💡 Cas d'usage | Sélection, filtrage, recherche |
+| 🔄 Résultat | Peut être vide |
+
+---
 
 ### 🔄 reduce() - Réduire à une valeur
 
-\`\`\`javascript
+**Définition**: Réduit tous les éléments du tableau à **une seule valeur**.
+
+**Syntaxe**: `array.reduce((accumulator, element, index) => calcul, valeurInitiale)`
+
+**Retourne**: Valeur unique (nombre, chaîne, objet, etc.)
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 📝 Tableau de nombres
 let nombres = [1, 2, 3, 4, 5];
+
+// ✨ Calculer la somme
 let somme = nombres.reduce((acc, curr) => acc + curr, 0);
 console.log(somme); // 15
 
-// 📊 Exemple: analyse de données de vente
-function analyserVentes(ventes) {
-    return ventes.reduce((stats, vente) => {
-        stats.total += vente.montant;
-        stats.nombreVentes++;
-        stats.moyenne = +(stats.total / stats.nombreVentes).toFixed(2);
+// ▶️ EXÉCUTION ÉTAPES reduce((acc, curr) => acc + curr, 0):
+// Initialisation: acc = 0 (valeur initiale)
+// Étape 1: curr = 1 → acc = 0 + 1 = 1
+// Étape 2: curr = 2 → acc = 1 + 2 = 3
+// Étape 3: curr = 3 → acc = 3 + 3 = 6
+// Étape 4: curr = 4 → acc = 6 + 4 = 10
+// Étape 5: curr = 5 → acc = 10 + 5 = 15
+// Résultat: 15
+
+// 📊 Variantes de reduce()
+let chiffres = [10, 20, 30, 40];
+let produit = chiffres.reduce((acc, n) => acc * n, 1);
+console.log(produit); // 240000
+
+let mots = ['Bonjour', ' ', 'le', ' ', 'monde'];
+let phrase = mots.reduce((acc, mot) => acc + mot, '');
+console.log(phrase); // "Bonjour le monde"
+
+// reduce() sans valeur initiale (commence au 2e élément)
+let [a, ...reste] = [5, 2, 3, 4];
+let produit2 = reste.reduce((acc, n) => acc * n, a);
+console.log(produit2); // 5 * 2 * 3 * 4 = 120
+```
+
+#### 🎯 Exemple Pratique: Analyse Statistique Avancée
+
+```javascript
+// 📊 Système d'analyse de ventes avec reduce()
+class AnalyseurVentes {
+    constructor() {
+        this.ventes = [];
+    }
+    
+    ajouterVente(montant, categorie, client) {
+        this.ventes.push({montant, categorie, client, date: new Date()});
+        return \`✅ Vente de \${montant}€ enregistrée\`;
+    }
+    
+    calculerTotal() {
+        // reduce() pour additionner tous les montants
+        return this.ventes.reduce((total, vente) => total + vente.montant, 0);
+    }
+    
+    calculerMoyenne() {
+        if (this.ventes.length === 0) return 0;
+        let total = this.calculerTotal();
+        return +(total / this.ventes.length).toFixed(2);
+    }
+    
+    trouverMax() {
+        // reduce() pour trouver le maximum
+        if (this.ventes.length === 0) return null;
+        return this.ventes.reduce((max, vente) => 
+            vente.montant > max.montant ? vente : max
+        );
+    }
+    
+    trouverMin() {
+        // reduce() pour trouver le minimum
+        if (this.ventes.length === 0) return null;
+        return this.ventes.reduce((min, vente) => 
+            vente.montant < min.montant ? vente : min
+        );
+    }
+    
+    compterParCategorie() {
+        // reduce() pour créer un objet de comptage
+        return this.ventes.reduce((comptage, vente) => {
+            comptage[vente.categorie] = (comptage[vente.categorie] || 0) + vente.montant;
+            return comptage;
+        }, {});
+    }
+    
+    totalParClient() {
+        // reduce() pour grouper par client
+        return this.ventes.reduce((clients, vente) => {
+            if (!clients[vente.client]) {
+                clients[vente.client] = {total: 0, nombre: 0};
+            }
+            clients[vente.client].total += vente.montant;
+            clients[vente.client].nombre++;
+            return clients;
+        }, {});
+    }
+    
+    afficherStatistiques() {
+        if (this.ventes.length === 0) return '❌ Aucune vente';
         
-        if (vente.montant > stats.max.montant) {
-            stats.max = vente;
-        }
-        if (vente.montant < stats.min.montant) {
-            stats.min = vente;
+        let total = this.calculerTotal();
+        let moyenne = this.calculerMoyenne();
+        let max = this.trouverMax();
+        let min = this.trouverMin();
+        let parCategorie = this.compterParCategorie();
+        
+        let stats = \`
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 STATISTIQUES DE VENTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📈 Total:      \${total}€
+📊 Moyenne:    \${moyenne}€
+🏆 Maximum:    \${max.montant}€ (\${max.categorie})
+📉 Minimum:    \${min.montant}€ (\${min.categorie})
+📦 Nombre:     \${this.ventes.length} ventes
+
+📋 PAR CATÉGORIE:
+\`;
+        
+        for (let cat in parCategorie) {
+            stats += \`  • \${cat}: \${parCategorie[cat]}€\n\`;
         }
         
-        return stats;
-    }, {
-        total: 0,
-        nombreVentes: 0,
-        moyenne: 0,
-        max: {montant: 0},
-        min: {montant: Infinity}
-    });
+        return stats + '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+    }
 }
 
-let ventes = [
-    {id: 1, montant: 150, client: 'Alice'},
-    {id: 2, montant: 300, client: 'Bob'},
-    {id: 3, montant: 75, client: 'Charlie'},
-    {id: 4, montant: 200, client: 'Diana'}
-];
+// ▶️ EXÉCUTION:
+let analyeur = new AnalyseurVentes();
 
-console.log(analyserVentes(ventes));
-\`\`\`
+analyeur.ajouterVente(150, 'Électronique', 'Alice');
+analyeur.ajouterVente(75, 'Vêtements', 'Bob');
+analyeur.ajouterVente(200, 'Électronique', 'Charlie');
+analyeur.ajouterVente(50, 'Livres', 'Alice');
+analyeur.ajouterVente(300, 'Électronique', 'Diana');
 
-## 🔄 Méthodes de Tri
+console.log(analyeur.calculerTotal());
+// Étape 1: reduce() avec acc = 0
+// Étape 2: 0 + 150 + 75 + 200 + 50 + 300 = 775
+// Résultat: 775€
 
-### 📊 sort() - Tri personnalisé
+console.log(analyeur.compterParCategorie());
+// Étape 1: reduce() crée objet comptage
+// Étape 2: Électronique: 150 + 200 + 300 = 650
+//          Vêtements: 75
+//          Livres: 50
+// Résultat: { Électronique: 650, Vêtements: 75, Livres: 50 }
 
-\`\`\`javascript
+console.log(analyeur.afficherStatistiques());
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 📊 STATISTIQUES DE VENTE
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 📈 Total:      775€
+// 📊 Moyenne:    155€
+// 🏆 Maximum:    300€ (Électronique)
+// 📉 Minimum:    50€ (Livres)
+// 📦 Nombre:     5 ventes
+//
+// 📋 PAR CATÉGORIE:
+//   • Électronique: 650€
+//   • Vêtements: 75€
+//   • Livres: 50€
+```
+
+| Aspect | reduce() |
+|--------|----------|
+| 📤 Retourne | Valeur unique |
+| 📝 Modifie? | ❌ NON |
+| ⏱️ Complexité | O(n) |
+| 💡 Cas d'usage | Somme, moyenne, groupage, composition |
+| ⚠️ Valeur initiale | Important selon le type de résultat |
+
+---
+
+**🔑 Différence map() vs filter() vs reduce():**
+- **map()** → Transformer chaque élément
+- **filter()** → Sélectionner certains éléments
+- **reduce()** → Combiner en une seule valeur
+
+## � Méthodes de Tri et Itération
+
+### 📊 sort() - Trier les éléments
+
+**Définition**: Trie les éléments du tableau **directement en place**.
+
+**Syntaxe**: `array.sort((a, b) => comparaison)`
+- Retour négatif → a avant b
+- Retour 0 → order inchangé
+- Retour positif → b avant a
+
+**Retourne**: Le tableau triée (référence originale)
+**Modifie**: ✅ OUI, le tableau original
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 📝 Tableau original
 let fruits = ['banane', 'pomme', 'orange', 'kiwi'];
-fruits.sort(); // Tri alphabétique
+
+// ✨ Tri alphabétique simple
+fruits.sort();
 console.log(fruits); // ['banane', 'kiwi', 'orange', 'pomme']
 
+// ✨ Tri numérique
 let nombres = [10, 5, 40, 25, 1000, 1];
-nombres.sort((a, b) => a - b); // Tri numérique croissant
+nombres.sort((a, b) => a - b);
 console.log(nombres); // [1, 5, 10, 25, 40, 1000]
 
-// 🏆 Exemple: classement de joueurs
-function classerJoueurs(joueurs, critere = 'score') {
-    return joueurs.sort((a, b) => {
-        if (critere === 'score') return b.score - a.score; // Décroissant
-        if (critere === 'nom') return a.nom.localeCompare(b.nom); // Alphabétique
-        if (critere === 'niveau') return b.niveau - a.niveau; // Décroissant
+// ▶️ EXÉCUTION ÉTAPES sort((a, b) => a - b):
+// Étape 1: Comparer 10 et 5 → 10 - 5 = 5 (positif) → 5 avant 10
+// Étape 2: Comparer 5 et 40 → 5 - 40 = -35 (négatif) → 5 avant 40
+// Étape 3: Comparer 40 et 25 → 40 - 25 = 15 (positif) → 25 avant 40
+// ... (tri rapide internement)
+// Résultat: [1, 5, 10, 25, 40, 1000]
+
+// 📊 Tri décroissant
+let decroissant = [3, 1, 4, 1, 5, 9].sort((a, b) => b - a);
+console.log(decroissant); // [9, 5, 4, 3, 1, 1]
+
+// Tri sur propriété d'objet
+let utilisateurs = [
+    {nom: 'Charlie', age: 35},
+    {nom: 'Alice', age: 25},
+    {nom: 'Bob', age: 30}
+];
+
+utilisateurs.sort((a, b) => a.age - b.age);
+console.log(utilisateurs);
+// [
+//   {nom: 'Alice', age: 25},
+//   {nom: 'Bob', age: 30},
+//   {nom: 'Charlie', age: 35}
+// ]
+```
+
+#### 🎯 Exemple Pratique: Système de Classement
+
+```javascript
+// 🏆 Classement de joueurs et gestion du leaderboard
+class Leaderboard {
+    constructor() {
+        this.joueurs = [];
+    }
+    
+    ajouterJoueur(nom, score, niveau = 1) {
+        this.joueurs.push({nom, score, niveau, date: new Date()});
+        return \`✅ \${nom} ajouté avec score \${score}\`;
+    }
+    
+    classerParScore(ordre = 'desc') {
+        // Créer une copie pour ne pas modifier directement
+        let copie = [...this.joueurs];
+        
+        if (ordre === 'desc') {
+            copie.sort((a, b) => b.score - a.score);
+        } else {
+            copie.sort((a, b) => a.score - b.score);
+        }
+        
+        return copie;
+    }
+    
+    classerParNom() {
+        // Tri alphabétique par nom
+        let copie = [...this.joueurs];
+        copie.sort((a, b) => a.nom.localeCompare(b.nom));
+        return copie;
+    }
+    
+    classerParNiveau() {
+        // Tri par niveau (décroissant), puis par score
+        let copie = [...this.joueurs];
+        copie.sort((a, b) => {
+            if (a.niveau !== b.niveau) {
+                return b.niveau - a.niveau; // Niveau décroissant
+            }
+            return b.score - a.score; // Score décroissant
+        });
+        return copie;
+    }
+    
+    obtenirTop(nombre) {
+        // Top N joueurs
+        return this.classerParScore('desc').slice(0, nombre);
+    }
+    
+    afficherClassement(titre, joueurs) {
+        let affichage = \`
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🏆 \${titre}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\`;
+        
+        let lignes = joueurs.map((j, i) => {
+            let medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : \`  \${i+1}\`;
+            return \`\${medal} \${j.nom.padEnd(15)} Level \${j.niveau} - Score: \${j.score}\`;
+        });
+        
+        return affichage + lignes.join('\n') + '\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n';
+    }
+}
+
+// ▶️ EXÉCUTION:
+let board = new Leaderboard();
+
+board.ajouterJoueur('Alice', 1500, 5);
+board.ajouterJoueur('Bob', 2000, 6);
+board.ajouterJoueur('Charlie', 1200, 4);
+board.ajouterJoueur('Diana', 1800, 5);
+board.ajouterJoueur('Eve', 2200, 7);
+
+// Afficher top 3 par score
+console.log(board.afficherClassement('TOP 3 JOUEURS', board.obtenirTop(3)));
+// Étape 1: classerParScore() → sort((a, b) => b.score - a.score)
+// Étape 2: Comparer scores: 2200 > 2000 > 1800
+// Résultat:
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 🏆 TOP 3 JOUEURS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 🥇 Eve             Level 7 - Score: 2200
+// 🥈 Bob             Level 6 - Score: 2000
+// 🥉 Diana           Level 5 - Score: 1800
+
+// Classement par niveau
+console.log(board.afficherClassement('CLASSEMENT PAR NIVEAU', board.classerParNiveau()));
+// Étape 1: sort() compare d'abord les niveaux
+// Étape 2: À niveaux égaux, trier par score
+// Résultat: Eve (7), Bob (6), puis Alice/Diana (5) par score décroissant
+
+// Ordre alphabétique
+console.log(board.afficherClassement('ORDRE ALPHABÉTIQUE', board.classerParNom()));
+// Étape 1: localeCompare() pour tri de chaînes
+// Résultat: Alice, Bob, Charlie, Diana, Eve
+```
+
+| Aspect | sort() |
+|--------|--------|
+| 📝 Modifie? | ✅ OUI |
+| 📤 Retourne | Tableau trié (référence) |
+| ⏱️ Complexité | O(n log n) |
+| 💡 Cas d'usage | Classement, rangement, ordre |
+| ⚠️ Attention | Modifie l'original! |
+
+---
+
+### 🔄 forEach() - Itérer sur chaque élément
+
+**Définition**: Exécute une fonction **pour chaque élément** du tableau.
+
+**Syntaxe**: `array.forEach((element, index, array) => action)`
+
+**Retourne**: `undefined` (action pour les effets de bord)
+
+#### 🔍 Explication Détaillée
+
+```javascript
+// 📝 Tableau de noms
+let noms = ['Alice', 'Bob', 'Charlie'];
+
+// ✨ Afficher chaque nom
+noms.forEach(nom => console.log(nom));
+// Alice
+// Bob
+// Charlie
+
+// ▶️ EXÉCUTION ÉTAPES forEach():
+// Étape 1: Appeler fonction avec 'Alice'
+// Étape 2: Appeler fonction avec 'Bob'
+// Étape 3: Appeler fonction avec 'Charlie'
+
+// 📊 Avec accès à index
+let nombres = [10, 20, 30];
+nombres.forEach((num, i) => {
+    console.log(\`Index \${i}: \${num}\`);
+});
+// Index 0: 10
+// Index 1: 20
+// Index 2: 30
+
+// 📊 Différence forEach() vs map()
+let arr = [1, 2, 3];
+arr.forEach(x => console.log(x * 2)); // Affiche: 2, 4, 6 - Pas de retour
+let results = arr.map(x => x * 2);   // Retourne: [2, 4, 6]
+```
+
+#### 🎯 Exemple Pratique: Système de Notifications
+
+```javascript
+// 📬 Système de gestion de notifications
+class SystemeNotifications {
+    constructor() {
+        this.notifications = [];
+    }
+    
+    ajouter(titre, message, type = 'info') {
+        this.notifications.push({
+            titre,
+            message,
+            type,
+            lu: false,
+            date: new Date()
+        });
+        return \`📬 Notification ajoutée\`;
+    }
+    
+    afficherTout() {
+        console.log('\\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log('📬 TOUTES LES NOTIFICATIONS');
+        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\\n');
+        
+        // forEach() pour afficher chaque notification
+        this.notifications.forEach((notif, i) => {
+            let icone = notif.type === 'erreur' ? '❌' :
+                       notif.type === 'succès' ? '✅' :
+                       notif.type === 'avertissement' ? '⚠️' : 'ℹ️';
+            
+            let statut = notif.lu ? '👁️ Lu' : '🔴 Nouveau';
+            
+            console.log(\`\${i+1}. \${icone} [\${statut}] \${notif.titre}\`);
+            console.log(\`   \${notif.message}\`);
+            console.log();
+        });
+    }
+    
+    marquerLu(indices) {
+        // forEach() pour mettre à jour plusieurs éléments
+        indices.forEach(i => {
+            if (i >= 0 && i < this.notifications.length) {
+                this.notifications[i].lu = true;
+            }
+        });
+        return \`✅ Notifications marquées comme lues\`;
+    }
+    
+    filtrerParType(type) {
+        // forEach() avec stockage dans tableau externe
+        let filtrées = [];
+        this.notifications.forEach(notif => {
+            if (notif.type === type) {
+                filtrées.push(notif);
+            }
+        });
+        return filtrées;
+    }
+    
+    supprimerAnciens(joursMax = 7) {
+        let maintenant = new Date();
+        // forEach() sur une copie pour itérer et modifier
+        this.notifications = this.notifications.filter(notif => {
+            let diff = (maintenant - notif.date) / (1000 * 60 * 60 * 24);
+            return diff <= joursMax;
+        });
+        return \`🗑️ Anciennes notifications supprimées\`;
+    }
+}
+
+// ▶️ EXÉCUTION:
+let notif = new SystemeNotifications();
+
+notif.ajouter('Bienvenue', 'Votre compte a été créé', 'succès');
+notif.ajouter('Paiement', 'Une tentative de paiement a échoué', 'erreur');
+notif.ajouter('Mise à jour', 'Une nouvelle version est disponible', 'avertissement');
+notif.ajouter('Message', 'Vous avez un nouveau message', 'info');
+
+notif.afficherTout();
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// 📬 TOUTES LES NOTIFICATIONS
+// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+//
+// 1. ✅ [🔴 Nouveau] Bienvenue
+//    Votre compte a été créé
+//
+// 2. ❌ [🔴 Nouveau] Paiement
+//    Une tentative de paiement a échoué
+//
+// 3. ⚠️ [🔴 Nouveau] Mise à jour
+//    Une nouvelle version est disponible
+//
+// 4. ℹ️ [🔴 Nouveau] Message
+//    Vous avez un nouveau message
+
+console.log(notif.marquerLu([0, 2]));
+// Étape 1: forEach([0, 2])
+// Étape 2: Marquer notif[0] et notif[2] comme lu
+// Résultat: ✅ Notifications marquées comme lues
+
+let errors = notif.filtrerParType('erreur');
+// Étape 1: forEach() parcourt toutes les notifications
+// Étape 2: Filter seulement type === 'erreur'
+// Résultat: [Notification erreur]
+```
+
+| Aspect | forEach() |
+|--------|-----------|
+| 📤 Retourne | undefined |
+| 📝 Modifie? | ❌ NON (mais peut modifier via référence) |
+| ⏱️ Complexité | O(n) |
+| 💡 Cas d'usage | Effets de bord, itération, affichage |
+| 🔄 Vs map() | forEach = action, map = transformation |
+
+---
+
+**🔑 À Retenir sur les Méthodes d'Array:**
+- **Lecture**: map, filter, find, includes, indexOf
+- **Modification**: push, pop, shift, unshift, splice, sort
+- **Réduction**: reduce, forEach, join
+- **Fusion**: concat, spread operator (...)
         return 0;
     });
 }
