@@ -507,6 +507,654 @@ console.log("Total:", panier.calculerTotal() + "€");`,
                         { check: (code) => code.includes('typeof') || code.includes('===') || code.includes('!=='), message: 'Ajoutez de la validation' }
                     ]
                 }
+            ],
+            // ========================================
+            // FONCTIONS FLÉCHÉES & MÉTHODES DE TABLEAUX
+            // ========================================
+            arrowFunctions: [
+                // --- CONVERSION SYNTAX NORMALE → ARROW ---
+                {
+                    id: 'arrow-1',
+                    title: '🔄 Conversion Basique : function → arrow',
+                    difficulty: 'facile',
+                    points: 15,
+                    description: `Convertissez cette fonction traditionnelle en fonction fléchée :
+\`\`\`javascript
+function doubler(n) {
+    return n * 2;
+}
+\`\`\`
+📝 **Rappel syntaxe** : \`const nom = (params) => expression;\``,
+                    hint: 'Une fonction fléchée avec un seul paramètre n\'a pas besoin de parenthèses. Avec une seule expression, pas besoin de return ni accolades.',
+                    starterCode: `// Fonction traditionnelle (à convertir)
+function doubler(n) {
+    return n * 2;
+}
+
+// ✅ Votre fonction fléchée ici :
+
+
+// Test
+console.log(doubler(5)); // Doit afficher 10
+`,
+                    solution: `// Fonction fléchée
+const doubler = n => n * 2;
+
+// Test
+console.log(doubler(5)); // 10
+console.log(doubler(7)); // 14`,
+                    tests: [
+                        { check: (code) => code.includes('=>'), message: 'Utilisez la syntaxe flèche =>' },
+                        { check: (code) => code.includes('const') || code.includes('let'), message: 'Déclarez avec const ou let' },
+                        { check: (code) => !code.includes('function doubler') || code.includes('// Fonction traditionnelle'), message: 'Remplacez function par une arrow function' }
+                    ]
+                },
+                {
+                    id: 'arrow-2',
+                    title: '🔄 Conversion avec Plusieurs Paramètres',
+                    difficulty: 'facile',
+                    points: 15,
+                    description: `Convertissez cette fonction avec plusieurs paramètres :
+\`\`\`javascript
+function additionner(a, b) {
+    return a + b;
+}
+\`\`\`
+📝 **Rappel** : Avec plusieurs paramètres, les parenthèses sont obligatoires : \`(a, b) => a + b\``,
+                    hint: 'Les parenthèses sont obligatoires quand il y a plusieurs paramètres ou aucun paramètre.',
+                    starterCode: `// Fonction traditionnelle (à convertir)
+function additionner(a, b) {
+    return a + b;
+}
+
+// ✅ Votre fonction fléchée ici :
+
+
+// Tests
+console.log(additionner(3, 5)); // Doit afficher 8
+`,
+                    solution: `// Fonction fléchée avec plusieurs paramètres
+const additionner = (a, b) => a + b;
+
+// Tests
+console.log(additionner(3, 5)); // 8
+console.log(additionner(10, 20)); // 30`,
+                    tests: [
+                        { check: (code) => code.includes('=>'), message: 'Utilisez la syntaxe flèche =>' },
+                        { check: (code) => code.includes('(a, b)') || code.includes('(a,b)'), message: 'Utilisez les parenthèses pour les paramètres' },
+                        { check: (code) => code.includes('const') || code.includes('let'), message: 'Déclarez avec const' }
+                    ]
+                },
+                {
+                    id: 'arrow-3',
+                    title: '🔄 Conversion avec Corps de Fonction',
+                    difficulty: 'moyen',
+                    points: 20,
+                    description: `Convertissez cette fonction avec plusieurs instructions :
+\`\`\`javascript
+function calculerPrix(prix, tva) {
+    const montantTVA = prix * tva;
+    const total = prix + montantTVA;
+    return total;
+}
+\`\`\`
+📝 **Rappel** : Si plusieurs instructions → accolades {} + return explicite`,
+                    hint: 'Quand le corps a plusieurs lignes, gardez les accolades et le return.',
+                    starterCode: `// Fonction traditionnelle (à convertir)
+function calculerPrix(prix, tva) {
+    const montantTVA = prix * tva;
+    const total = prix + montantTVA;
+    return total;
+}
+
+// ✅ Votre fonction fléchée ici :
+
+
+// Test
+console.log(calculerPrix(100, 0.20)); // Doit afficher 120
+`,
+                    solution: `// Fonction fléchée avec corps multi-lignes
+const calculerPrix = (prix, tva) => {
+    const montantTVA = prix * tva;
+    const total = prix + montantTVA;
+    return total;
+};
+
+// Test
+console.log(calculerPrix(100, 0.20)); // 120`,
+                    tests: [
+                        { check: (code) => code.includes('=>'), message: 'Utilisez la syntaxe flèche =>' },
+                        { check: (code) => code.includes('=> {'), message: 'Utilisez les accolades pour le corps multi-lignes' },
+                        { check: (code) => code.includes('return'), message: 'N\'oubliez pas le return explicite' }
+                    ]
+                },
+                {
+                    id: 'arrow-4',
+                    title: '🔄 Retourner un Objet',
+                    difficulty: 'moyen',
+                    points: 25,
+                    description: `Convertissez cette fonction qui retourne un objet :
+\`\`\`javascript
+function creerUtilisateur(nom, age) {
+    return {
+        nom: nom,
+        age: age,
+        actif: true
+    };
+}
+\`\`\`
+⚠️ **Piège** : Pour retourner un objet directement, enveloppez-le dans des parenthèses \`=> ({ ... })\``,
+                    hint: 'Les parenthèses autour de l\'objet sont obligatoires pour éviter la confusion avec un bloc de code.',
+                    starterCode: `// Fonction traditionnelle (à convertir)
+function creerUtilisateur(nom, age) {
+    return {
+        nom: nom,
+        age: age,
+        actif: true
+    };
+}
+
+// ✅ Votre fonction fléchée ici :
+
+
+// Test
+console.log(creerUtilisateur("Alice", 25));
+`,
+                    solution: `// Fonction fléchée retournant un objet
+const creerUtilisateur = (nom, age) => ({
+    nom,
+    age,
+    actif: true
+});
+
+// Test
+console.log(creerUtilisateur("Alice", 25));
+// { nom: "Alice", age: 25, actif: true }`,
+                    tests: [
+                        { check: (code) => code.includes('=>'), message: 'Utilisez la syntaxe flèche =>' },
+                        { check: (code) => code.includes('=> (') || code.includes('=>('), message: 'Enveloppez l\'objet dans des parenthèses => ({...})' },
+                        { check: (code) => code.includes('nom') && code.includes('age'), message: 'L\'objet doit contenir nom et age' }
+                    ]
+                },
+                // --- MAP : TRANSFORMER ---
+                {
+                    id: 'map-1',
+                    title: '🗺️ map() : Transformer un Tableau',
+                    difficulty: 'facile',
+                    points: 20,
+                    description: `**map()** crée un nouveau tableau en transformant chaque élément.
+
+📚 **Quand utiliser map()** :
+- Transformer chaque élément d'un tableau
+- Obtenir un nouveau tableau de même taille
+- Ne modifie PAS le tableau original
+
+**Exercice** : Utilisez map() pour obtenir les carrés de chaque nombre.`,
+                    hint: 'Syntaxe: tableau.map(element => nouvelleValeur)',
+                    starterCode: `const nombres = [1, 2, 3, 4, 5];
+
+// Utilisez map() pour créer un tableau des carrés
+// Exemple: [1, 4, 9, 16, 25]
+const carres = // Votre code ici
+
+console.log("Carrés:", carres);
+`,
+                    solution: `const nombres = [1, 2, 3, 4, 5];
+
+// map() transforme chaque élément
+const carres = nombres.map(n => n * n);
+
+console.log("Carrés:", carres);
+// [1, 4, 9, 16, 25]`,
+                    tests: [
+                        { check: (code) => code.includes('.map('), message: 'Utilisez la méthode map()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez une arrow function' },
+                        { check: (code) => code.includes('* n') || code.includes('n *') || code.includes('**'), message: 'Calculez le carré de chaque nombre' }
+                    ]
+                },
+                {
+                    id: 'map-2',
+                    title: '🗺️ map() : Extraire des Propriétés',
+                    difficulty: 'moyen',
+                    points: 25,
+                    description: `**map()** est parfait pour extraire une propriété de chaque objet.
+
+**Exercice** : Extrayez uniquement les noms des utilisateurs dans un nouveau tableau.`,
+                    hint: 'tableau.map(obj => obj.propriete)',
+                    starterCode: `const utilisateurs = [
+    { nom: "Alice", age: 25 },
+    { nom: "Bob", age: 30 },
+    { nom: "Charlie", age: 35 }
+];
+
+// Extrayez les noms avec map()
+const noms = // Votre code ici
+
+console.log("Noms:", noms);
+// Attendu: ["Alice", "Bob", "Charlie"]
+`,
+                    solution: `const utilisateurs = [
+    { nom: "Alice", age: 25 },
+    { nom: "Bob", age: 30 },
+    { nom: "Charlie", age: 35 }
+];
+
+// Extraction des noms
+const noms = utilisateurs.map(user => user.nom);
+
+console.log("Noms:", noms);
+// ["Alice", "Bob", "Charlie"]`,
+                    tests: [
+                        { check: (code) => code.includes('.map('), message: 'Utilisez la méthode map()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez une arrow function' },
+                        { check: (code) => code.includes('.nom'), message: 'Accédez à la propriété nom' }
+                    ]
+                },
+                // --- FILTER : FILTRER ---
+                {
+                    id: 'filter-1',
+                    title: '🔍 filter() : Filtrer un Tableau',
+                    difficulty: 'facile',
+                    points: 20,
+                    description: `**filter()** crée un nouveau tableau avec les éléments qui passent un test.
+
+📚 **Quand utiliser filter()** :
+- Garder uniquement certains éléments
+- Le callback doit retourner true/false
+- Le nouveau tableau peut être plus petit
+
+**Exercice** : Gardez uniquement les nombres pairs.`,
+                    hint: 'Un nombre est pair si nombre % 2 === 0',
+                    starterCode: `const nombres = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// Utilisez filter() pour garder les nombres pairs
+const pairs = // Votre code ici
+
+console.log("Pairs:", pairs);
+// Attendu: [2, 4, 6, 8, 10]
+`,
+                    solution: `const nombres = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// filter() garde les éléments qui passent le test
+const pairs = nombres.filter(n => n % 2 === 0);
+
+console.log("Pairs:", pairs);
+// [2, 4, 6, 8, 10]`,
+                    tests: [
+                        { check: (code) => code.includes('.filter('), message: 'Utilisez la méthode filter()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez une arrow function' },
+                        { check: (code) => code.includes('% 2') || code.includes('%2'), message: 'Utilisez modulo pour tester la parité' }
+                    ]
+                },
+                {
+                    id: 'filter-2',
+                    title: '🔍 filter() : Filtrer des Objets',
+                    difficulty: 'moyen',
+                    points: 25,
+                    description: `**filter()** fonctionne aussi sur les tableaux d'objets.
+
+**Exercice** : Gardez uniquement les produits dont le prix est inférieur à 100€.`,
+                    hint: 'produit => produit.prix < 100',
+                    starterCode: `const produits = [
+    { nom: "Laptop", prix: 999 },
+    { nom: "Souris", prix: 25 },
+    { nom: "Clavier", prix: 75 },
+    { nom: "Écran", prix: 300 }
+];
+
+// Filtrez les produits à moins de 100€
+const produitsAbordables = // Votre code ici
+
+console.log("Produits abordables:", produitsAbordables);
+`,
+                    solution: `const produits = [
+    { nom: "Laptop", prix: 999 },
+    { nom: "Souris", prix: 25 },
+    { nom: "Clavier", prix: 75 },
+    { nom: "Écran", prix: 300 }
+];
+
+// Filtrer par prix
+const produitsAbordables = produits.filter(p => p.prix < 100);
+
+console.log("Produits abordables:", produitsAbordables);
+// [{ nom: "Souris", prix: 25 }, { nom: "Clavier", prix: 75 }]`,
+                    tests: [
+                        { check: (code) => code.includes('.filter('), message: 'Utilisez la méthode filter()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez une arrow function' },
+                        { check: (code) => code.includes('.prix') && code.includes('< 100'), message: 'Comparez le prix à 100' }
+                    ]
+                },
+                // --- REDUCE : RÉDUIRE ---
+                {
+                    id: 'reduce-1',
+                    title: '📊 reduce() : Calculer une Somme',
+                    difficulty: 'moyen',
+                    points: 30,
+                    description: `**reduce()** réduit un tableau à une seule valeur.
+
+📚 **Quand utiliser reduce()** :
+- Calculer une somme, moyenne, max, min
+- Transformer un tableau en objet
+- Aplatir des tableaux imbriqués
+
+**Syntaxe** : \`array.reduce((accumulateur, element) => ..., valeurInitiale)\`
+
+**Exercice** : Calculez la somme de tous les nombres.`,
+                    hint: 'reduce((acc, n) => acc + n, 0) - Le 0 est la valeur initiale de l\'accumulateur',
+                    starterCode: `const nombres = [10, 20, 30, 40, 50];
+
+// Utilisez reduce() pour calculer la somme
+const somme = // Votre code ici
+
+console.log("Somme:", somme);
+// Attendu: 150
+`,
+                    solution: `const nombres = [10, 20, 30, 40, 50];
+
+// reduce() accumule les valeurs
+const somme = nombres.reduce((acc, n) => acc + n, 0);
+
+console.log("Somme:", somme);
+// 150`,
+                    tests: [
+                        { check: (code) => code.includes('.reduce('), message: 'Utilisez la méthode reduce()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez une arrow function' },
+                        { check: (code) => code.includes(', 0') || code.includes(',0'), message: 'N\'oubliez pas la valeur initiale 0' }
+                    ]
+                },
+                {
+                    id: 'reduce-2',
+                    title: '📊 reduce() : Total du Panier',
+                    difficulty: 'difficile',
+                    points: 35,
+                    description: `**reduce()** pour calculer un total avec prix × quantité.
+
+**Exercice** : Calculez le montant total du panier.`,
+                    hint: 'acc + (article.prix * article.quantite)',
+                    starterCode: `const panier = [
+    { nom: "Laptop", prix: 999, quantite: 1 },
+    { nom: "Souris", prix: 25, quantite: 2 },
+    { nom: "Câble USB", prix: 10, quantite: 3 }
+];
+
+// Calculez le total avec reduce()
+const total = // Votre code ici
+
+console.log("Total du panier:", total + "€");
+// Attendu: 1079€ (999*1 + 25*2 + 10*3)
+`,
+                    solution: `const panier = [
+    { nom: "Laptop", prix: 999, quantite: 1 },
+    { nom: "Souris", prix: 25, quantite: 2 },
+    { nom: "Câble USB", prix: 10, quantite: 3 }
+];
+
+// Total = somme de (prix × quantité)
+const total = panier.reduce((acc, article) => 
+    acc + article.prix * article.quantite, 0
+);
+
+console.log("Total du panier:", total + "€");
+// 1079€`,
+                    tests: [
+                        { check: (code) => code.includes('.reduce('), message: 'Utilisez la méthode reduce()' },
+                        { check: (code) => code.includes('.prix') && code.includes('.quantite'), message: 'Multipliez prix par quantité' },
+                        { check: (code) => code.includes('*'), message: 'Utilisez la multiplication' }
+                    ]
+                },
+                // --- FIND & FINDINDEX ---
+                {
+                    id: 'find-1',
+                    title: '🔎 find() : Trouver un Élément',
+                    difficulty: 'facile',
+                    points: 20,
+                    description: `**find()** retourne le PREMIER élément qui passe le test.
+
+📚 **Différence avec filter()** :
+- filter() → retourne TOUS les éléments (tableau)
+- find() → retourne UN SEUL élément (ou undefined)
+
+**Exercice** : Trouvez l'utilisateur nommé "Bob".`,
+                    hint: 'find() retourne l\'élément, pas un tableau',
+                    starterCode: `const utilisateurs = [
+    { id: 1, nom: "Alice" },
+    { id: 2, nom: "Bob" },
+    { id: 3, nom: "Charlie" }
+];
+
+// Trouvez l'utilisateur "Bob"
+const bob = // Votre code ici
+
+console.log("Trouvé:", bob);
+`,
+                    solution: `const utilisateurs = [
+    { id: 1, nom: "Alice" },
+    { id: 2, nom: "Bob" },
+    { id: 3, nom: "Charlie" }
+];
+
+// find() retourne le premier élément correspondant
+const bob = utilisateurs.find(u => u.nom === "Bob");
+
+console.log("Trouvé:", bob);
+// { id: 2, nom: "Bob" }`,
+                    tests: [
+                        { check: (code) => code.includes('.find('), message: 'Utilisez la méthode find()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez une arrow function' },
+                        { check: (code) => code.includes('"Bob"') || code.includes("'Bob'"), message: 'Recherchez "Bob"' }
+                    ]
+                },
+                // --- SOME & EVERY ---
+                {
+                    id: 'some-every-1',
+                    title: '✅ some() & every() : Tests Booléens',
+                    difficulty: 'moyen',
+                    points: 25,
+                    description: `**some()** : Au moins UN élément passe le test ? (true/false)
+**every()** : TOUS les éléments passent le test ? (true/false)
+
+**Exercice** : Vérifiez si au moins un produit est en rupture (stock = 0) et si tous les produits ont un prix.`,
+                    hint: 'some() et every() retournent un booléen',
+                    starterCode: `const produits = [
+    { nom: "Laptop", prix: 999, stock: 5 },
+    { nom: "Souris", prix: 25, stock: 0 },
+    { nom: "Clavier", prix: 75, stock: 10 }
+];
+
+// Au moins un produit en rupture ?
+const rupture = // Votre code avec some()
+
+// Tous les produits ont un prix > 0 ?
+const tousAvecPrix = // Votre code avec every()
+
+console.log("Rupture de stock:", rupture);
+console.log("Tous avec prix:", tousAvecPrix);
+`,
+                    solution: `const produits = [
+    { nom: "Laptop", prix: 999, stock: 5 },
+    { nom: "Souris", prix: 25, stock: 0 },
+    { nom: "Clavier", prix: 75, stock: 10 }
+];
+
+// some() : au moins un élément valide ?
+const rupture = produits.some(p => p.stock === 0);
+
+// every() : tous les éléments valides ?
+const tousAvecPrix = produits.every(p => p.prix > 0);
+
+console.log("Rupture de stock:", rupture); // true
+console.log("Tous avec prix:", tousAvecPrix); // true`,
+                    tests: [
+                        { check: (code) => code.includes('.some('), message: 'Utilisez some()' },
+                        { check: (code) => code.includes('.every('), message: 'Utilisez every()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez des arrow functions' }
+                    ]
+                },
+                // --- CHAÎNAGE DE MÉTHODES ---
+                {
+                    id: 'chain-1',
+                    title: '⛓️ Chaînage : filter + map',
+                    difficulty: 'moyen',
+                    points: 30,
+                    description: `**Chaînage** : Combiner plusieurs méthodes en une seule expression.
+
+**Exercice** : 
+1. Filtrez les produits tech (categorie === "Tech")
+2. Mappez pour obtenir uniquement les noms`,
+                    hint: 'tableau.filter(...).map(...)',
+                    starterCode: `const produits = [
+    { nom: "Laptop", prix: 999, categorie: "Tech" },
+    { nom: "Livre", prix: 20, categorie: "Culture" },
+    { nom: "Casque", prix: 150, categorie: "Tech" },
+    { nom: "Stylo", prix: 2, categorie: "Bureau" }
+];
+
+// Chaînez filter() puis map()
+const nomsProduitsTech = // Votre code ici
+
+console.log("Produits Tech:", nomsProduitsTech);
+// Attendu: ["Laptop", "Casque"]
+`,
+                    solution: `const produits = [
+    { nom: "Laptop", prix: 999, categorie: "Tech" },
+    { nom: "Livre", prix: 20, categorie: "Culture" },
+    { nom: "Casque", prix: 150, categorie: "Tech" },
+    { nom: "Stylo", prix: 2, categorie: "Bureau" }
+];
+
+// Chaînage : filter puis map
+const nomsProduitsTech = produits
+    .filter(p => p.categorie === "Tech")
+    .map(p => p.nom);
+
+console.log("Produits Tech:", nomsProduitsTech);
+// ["Laptop", "Casque"]`,
+                    tests: [
+                        { check: (code) => code.includes('.filter(') && code.includes('.map('), message: 'Utilisez filter() ET map()' },
+                        { check: (code) => code.includes('"Tech"') || code.includes("'Tech'"), message: 'Filtrez par catégorie Tech' },
+                        { check: (code) => code.includes('.nom'), message: 'Mappez vers les noms' }
+                    ]
+                },
+                {
+                    id: 'chain-2',
+                    title: '⛓️ Chaînage Complet : filter + map + reduce',
+                    difficulty: 'difficile',
+                    points: 40,
+                    description: `**Défi Final** : Chaînez trois méthodes !
+
+**Exercice** : 
+1. Filtrez les commandes livrées (statut === "livré")
+2. Mappez pour obtenir les montants (prix × quantité)
+3. Réduisez pour avoir le total`,
+                    hint: 'filter(...).map(...).reduce(...)',
+                    starterCode: `const commandes = [
+    { id: 1, produit: "Laptop", prix: 999, quantite: 1, statut: "livré" },
+    { id: 2, produit: "Souris", prix: 25, quantite: 2, statut: "en cours" },
+    { id: 3, produit: "Clavier", prix: 75, quantite: 1, statut: "livré" },
+    { id: 4, produit: "Écran", prix: 300, quantite: 1, statut: "annulé" }
+];
+
+// Chaînez les 3 méthodes
+const totalLivre = // Votre code ici
+
+console.log("Total livré:", totalLivre + "€");
+// Attendu: 1074€ (999*1 + 75*1)
+`,
+                    solution: `const commandes = [
+    { id: 1, produit: "Laptop", prix: 999, quantite: 1, statut: "livré" },
+    { id: 2, produit: "Souris", prix: 25, quantite: 2, statut: "en cours" },
+    { id: 3, produit: "Clavier", prix: 75, quantite: 1, statut: "livré" },
+    { id: 4, produit: "Écran", prix: 300, quantite: 1, statut: "annulé" }
+];
+
+// Chaînage complet
+const totalLivre = commandes
+    .filter(c => c.statut === "livré")
+    .map(c => c.prix * c.quantite)
+    .reduce((acc, montant) => acc + montant, 0);
+
+console.log("Total livré:", totalLivre + "€");
+// 1074€`,
+                    tests: [
+                        { check: (code) => code.includes('.filter('), message: 'Utilisez filter()' },
+                        { check: (code) => code.includes('.map('), message: 'Utilisez map()' },
+                        { check: (code) => code.includes('.reduce('), message: 'Utilisez reduce()' },
+                        { check: (code) => code.includes('"livré"') || code.includes("'livré'"), message: 'Filtrez par statut livré' }
+                    ]
+                },
+                // --- SORT ---
+                {
+                    id: 'sort-1',
+                    title: '📈 sort() : Trier un Tableau',
+                    difficulty: 'moyen',
+                    points: 25,
+                    description: `**sort()** trie un tableau en place.
+
+📚 **Syntaxe pour nombres** :
+- Croissant : \`(a, b) => a - b\`
+- Décroissant : \`(a, b) => b - a\`
+
+⚠️ **Attention** : sort() modifie le tableau original !
+
+**Exercice** : Triez les scores du plus grand au plus petit.`,
+                    hint: 'Pour trier en décroissant : (a, b) => b - a',
+                    starterCode: `const scores = [42, 87, 15, 93, 56, 71];
+
+// Triez les scores en ordre décroissant
+scores.sort(/* Votre code ici */);
+
+console.log("Classement:", scores);
+// Attendu: [93, 87, 71, 56, 42, 15]
+`,
+                    solution: `const scores = [42, 87, 15, 93, 56, 71];
+
+// Tri décroissant
+scores.sort((a, b) => b - a);
+
+console.log("Classement:", scores);
+// [93, 87, 71, 56, 42, 15]`,
+                    tests: [
+                        { check: (code) => code.includes('.sort('), message: 'Utilisez la méthode sort()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez une arrow function' },
+                        { check: (code) => code.includes('b - a'), message: 'Utilisez b - a pour ordre décroissant' }
+                    ]
+                },
+                // --- FOREACH ---
+                {
+                    id: 'foreach-1',
+                    title: '🔄 forEach() : Parcourir sans Retour',
+                    difficulty: 'facile',
+                    points: 15,
+                    description: `**forEach()** exécute une fonction pour chaque élément.
+
+📚 **Différence avec map()** :
+- map() → crée un nouveau tableau
+- forEach() → exécute une action, ne retourne rien
+
+**Exercice** : Affichez chaque fruit avec son numéro.`,
+                    hint: 'forEach((element, index) => ...)',
+                    starterCode: `const fruits = ["🍎 Pomme", "🍌 Banane", "🍊 Orange"];
+
+// Utilisez forEach pour afficher :
+// "1. 🍎 Pomme"
+// "2. 🍌 Banane"
+// etc.
+
+fruits.forEach(/* Votre code ici */);
+`,
+                    solution: `const fruits = ["🍎 Pomme", "🍌 Banane", "🍊 Orange"];
+
+// forEach avec index
+fruits.forEach((fruit, index) => {
+    console.log(\`\${index + 1}. \${fruit}\`);
+});`,
+                    tests: [
+                        { check: (code) => code.includes('.forEach('), message: 'Utilisez forEach()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez une arrow function' },
+                        { check: (code) => code.includes('index') || code.includes('i,') || code.includes('i)'), message: 'Utilisez l\'index' }
+                    ]
+                }
             ]
         };
     }
@@ -647,7 +1295,8 @@ console.log("Total:", panier.calculerTotal() + "€");`,
             arrays: 'Arrays',
             objects: 'Objects',
             loops: 'Boucles',
-            objetsAvances: 'Exercices Avancés (1-8)'
+            objetsAvances: 'Exercices Avancés (1-8)',
+            arrowFunctions: 'Arrow Functions & Méthodes de Tableaux'
         };
 
         let html = `
