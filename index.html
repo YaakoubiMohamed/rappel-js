@@ -16,7 +16,38 @@
                 <i class="fas fa-code"></i>
                 <h1>JavaScript Interactive</h1>
             </div>
+            
+            <!-- Search Bar -->
+            <div class="search-container" id="searchContainer">
+                <div class="search-wrapper">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" 
+                           class="search-input" 
+                           id="searchInput" 
+                           placeholder="Rechercher un sujet... (Ctrl+K)"
+                           autocomplete="off">
+                    <kbd class="search-shortcut">Ctrl+K</kbd>
+                    <button class="search-clear" id="searchClear" style="display: none;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="search-results" id="searchResults">
+                    <div class="search-results-header">
+                        <span class="search-results-count"></span>
+                    </div>
+                    <div class="search-results-list" id="searchResultsList"></div>
+                    <div class="search-no-results" id="searchNoResults" style="display: none;">
+                        <i class="fas fa-search"></i>
+                        <p>Aucun résultat trouvé</p>
+                        <span>Essayez avec d'autres mots-clés</span>
+                    </div>
+                </div>
+            </div>
+            
             <nav class="nav-menu">
+                <button class="search-toggle-mobile" id="searchToggleMobile">
+                    <i class="fas fa-search"></i>
+                </button>
                 <button class="theme-toggle" id="themeToggle">
                     <i class="fas fa-moon"></i>
                 </button>
@@ -54,7 +85,7 @@
                         <li><a href="#" data-section="variables" data-anchor="types-de-donnees-en-javascript">Types de Données</a></li>
                         <li><a href="#" data-section="variables" data-anchor="declaration-de-variables-var-let-const">var, let, const</a></li>
                         <li><a href="#" data-section="variables" data-anchor="structures-conditionnelles">Structures Conditionnelles</a></li>
-                        <li><a href="#" data-section="variables" data-anchor="boucles">Boucles</a></li>
+                        <li><a href="#" data-section="variables" data-anchor="structures-de-boucles">Boucles</a></li>
                         <li><button class="btn-exercise-sidebar" onclick="loadExercises('variables')"><i class="fas fa-dumbbell"></i> Exercices</button></li>
                     </ul>
                 </div>
@@ -64,7 +95,8 @@
                     <ul>
                         <li><a href="#" data-section="strings" data-anchor="">Introduction aux Strings</a></li>
                         <li><a href="#" data-section="strings" data-anchor="proprietes-essentielles">Propriétés Essentielles</a></li>
-                        <li><a href="#" data-section="strings" data-anchor="methodes-de-manipulation">Méthodes de Manipulation</a></li>
+                        <li><a href="#" data-section="strings" data-anchor="methodes-de-recherche-et-dindex">Méthodes de Recherche</a></li>
+                        <li><a href="#" data-section="strings" data-anchor="methodes-de-transformation">Méthodes de Transformation</a></li>
                         <li><button class="btn-exercise-sidebar" onclick="loadExercises('strings')"><i class="fas fa-dumbbell"></i> Exercices</button></li>
                     </ul>
                 </div>
@@ -73,8 +105,9 @@
                     <h4><i class="fas fa-list"></i> Arrays (Tableaux)</h4>
                     <ul>
                         <li><a href="#" data-section="arrays" data-anchor="">Introduction aux Arrays</a></li>
-                        <li><a href="#" data-section="arrays" data-anchor="methodes-de-modification">Méthodes de Modification</a></li>
-                        <li><a href="#" data-section="arrays" data-anchor="methodes-diteration">Méthodes d'Itération</a></li>
+                        <li><a href="#" data-section="arrays" data-anchor="methodes-dajout-delements">Méthodes d'Ajout</a></li>
+                        <li><a href="#" data-section="arrays" data-anchor="methodes-de-recherche">Méthodes de Recherche</a></li>
+                        <li><a href="#" data-section="arrays" data-anchor="methodes-de-transformation">Méthodes de Transformation</a></li>
                         <li><button class="btn-exercise-sidebar" onclick="loadExercises('arrays')"><i class="fas fa-dumbbell"></i> Exercices</button></li>
                     </ul>
                 </div>
@@ -94,7 +127,8 @@
                     <ul>
                         <li><a href="#" data-section="arrow" data-anchor="">Introduction</a></li>
                         <li><a href="#" data-section="arrow" data-anchor="definition-et-syntaxe">Syntaxe</a></li>
-                        <li><a href="#" data-section="arrow" data-anchor="comportement-de-this">Le mot-clé 'this'</a></li>
+                        <li><a href="#" data-section="arrow" data-anchor="avantages-des-fonctions-flechees">Avantages</a></li>
+                        <li><a href="#" data-section="arrow" data-anchor="limitations-et-precautions">Limitations</a></li>
                         <li><button class="btn-exercise-sidebar" onclick="loadExercises('arrowFunctions')"><i class="fas fa-dumbbell"></i> Exercices Arrow & Méthodes</button></li>
                     </ul>
                 </div>

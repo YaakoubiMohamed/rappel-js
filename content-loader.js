@@ -48,10 +48,15 @@ class ContentLoader {
         // Custom renderer to add IDs to headings
         const renderer = new marked.Renderer();
         renderer.heading = function(text, level) {
-            const escapedText = text.toLowerCase()
-                .replace(/[^\w\s-]/g, '')
-                .replace(/\s+/g, '-')
-                .replace(/^-+|-+$/g, '');
+            // Remove emojis and special characters, but keep accented letters
+            const escapedText = text
+                .replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]/gu, '') // Remove emojis
+                .toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // Remove accents
+                .replace(/[^\w\s-]/g, '') // Remove special characters
+                .replace(/\s+/g, '-') // Replace spaces with hyphens
+                .replace(/^-+|-+$/g, '') // Trim leading/trailing hyphens
+                .replace(/-+/g, '-'); // Replace multiple hyphens with single
             return `<h${level} id="${escapedText}">${text}</h${level}>`;
         };
 

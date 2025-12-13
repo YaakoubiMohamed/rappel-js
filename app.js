@@ -635,9 +635,6 @@ class JavaScriptLearningApp {
         const content = document.getElementById('content');
         content.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
 
-        // Scroll to top
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
         // Load content from content-loader
         window.contentLoader.loadContent(section).then(html => {
             content.innerHTML = html;
@@ -654,11 +651,18 @@ class JavaScriptLearningApp {
             // Show success toast
             this.toast.show(`Section "${section}" chargée avec succès!`, 'success', 2000);
             
-            // Scroll to anchor if provided
-            if (anchor) {
-                setTimeout(() => {
-                    this.scrollToAnchor(anchor);
-                }, 300);
+            // Scroll to anchor if provided, otherwise scroll to top
+            if (anchor && anchor.trim() !== '') {
+                // Wait for content to render properly before scrolling
+                // Use requestAnimationFrame + setTimeout for reliable rendering
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        this.scrollToAnchor(anchor);
+                    }, 100);
+                });
+            } else {
+                // Scroll to top of content area
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
             // Update progress
@@ -676,32 +680,95 @@ class JavaScriptLearningApp {
     }
 
     scrollToAnchor(anchor) {
-        // Try to find element by ID
+        if (!anchor || anchor.trim() === '') return;
+        
+        // Normalize anchor for comparison (same logic as content-loader)
+        const normalizeText = (text) => {
+            return text
+                .replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]/gu, '') // Remove emojis
+                .toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // Remove accents
+                .replace(/[^\w\s-]/g, '') // Remove special characters
+                .replace(/\s+/g, '-') // Replace spaces with hyphens
+                .replace(/^-+|-+$/g, '') // Trim leading/trailing hyphens
+                .replace(/-+/g, '-'); // Replace multiple hyphens with single
+        };
+        
+        const normalizedAnchor = normalizeText(anchor);
+        
+        // Try to find element by exact ID first
         let element = document.getElementById(anchor);
         
-        // If not found, try to find by heading text
+        // If not found, try normalized ID
         if (!element) {
-            const headings = document.querySelectorAll('h1, h2, h3, h4');
-            headings.forEach(heading => {
-                const headingId = heading.textContent.toLowerCase()
-                    .replace(/[^\w\s-]/g, '')
-                    .replace(/\s+/g, '-')
-                    .replace(/^-+|-+$/g, '');
-                
-                if (headingId.includes(anchor.toLowerCase()) || anchor.toLowerCase().includes(headingId)) {
+            element = document.getElementById(normalizedAnchor);
+        }
+        
+        // If not found, search all headings by ID or content
+        if (!element) {
+            const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+            
+            // First pass: exact ID match
+            for (const heading of headings) {
+                if (heading.id === normalizedAnchor) {
                     element = heading;
+                    break;
                 }
-            });
+            }
+            
+            // Second pass: ID contains anchor or anchor contains ID
+            if (!element) {
+                for (const heading of headings) {
+                    const headingId = heading.id || '';
+                    if (headingId.includes(normalizedAnchor) || normalizedAnchor.includes(headingId)) {
+                        element = heading;
+                        break;
+                    }
+                }
+            }
+            
+            // Third pass: search by text content
+            if (!element) {
+                for (const heading of headings) {
+                    const headingNormalized = normalizeText(heading.textContent);
+                    if (headingNormalized === normalizedAnchor || 
+                        headingNormalized.includes(normalizedAnchor) ||
+                        normalizedAnchor.includes(headingNormalized)) {
+                        element = heading;
+                        break;
+                    }
+                }
+            }
         }
         
         if (element) {
-            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            // Highlight the element briefly
-            element.style.backgroundColor = 'var(--accent-color)';
-            element.style.transition = 'background-color 0.5s';
+            // Calculate offset for fixed header (approximately 100px)
+            const headerOffset = 100;
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+            
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth'
+            });
+            
+            // Highlight the element briefly with a nice animation
+            element.style.backgroundColor = 'rgba(102, 126, 234, 0.2)';
+            element.style.borderRadius = '8px';
+            element.style.padding = '8px';
+            element.style.marginLeft = '-8px';
+            element.style.transition = 'all 0.5s ease';
+            element.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.3)';
+            
             setTimeout(() => {
                 element.style.backgroundColor = '';
-            }, 2000);
+                element.style.padding = '';
+                element.style.marginLeft = '';
+                element.style.boxShadow = '';
+            }, 2500);
+        } else {
+            // If anchor not found, don't scroll anywhere - stay where we are
+            console.warn(`Anchor not found: ${anchor} (normalized: ${normalizedAnchor})`);
         }
     }
 
@@ -812,6 +879,330 @@ class JavaScriptLearningApp {
     }
 }
 
+// ============================================
+// SEARCH SYSTEM
+// ============================================
+
+class SearchSystem {
+    constructor() {
+        this.searchInput = document.getElementById('searchInput');
+        this.searchResults = document.getElementById('searchResults');
+        this.searchResultsList = document.getElementById('searchResultsList');
+        this.searchNoResults = document.getElementById('searchNoResults');
+        this.searchClear = document.getElementById('searchClear');
+        this.searchContainer = document.getElementById('searchContainer');
+        this.searchToggleMobile = document.getElementById('searchToggleMobile');
+        
+        this.searchIndex = this.buildSearchIndex();
+        this.selectedIndex = -1;
+        this.currentResults = [];
+        
+        this.init();
+    }
+    
+    buildSearchIndex() {
+        // Build a comprehensive search index from course content
+        const index = [];
+        
+        // Variables section
+        index.push(
+            { title: 'Variables en JavaScript', section: 'variables', anchor: '', type: 'variables', keywords: ['var', 'let', 'const', 'déclaration', 'variable'], description: 'Déclaration et utilisation des variables' },
+            { title: 'Types de Données', section: 'variables', anchor: 'types-de-donnees-en-javascript', type: 'variables', keywords: ['number', 'string', 'boolean', 'null', 'undefined', 'type', 'primitif'], description: 'Number, String, Boolean, Null, Undefined' },
+            { title: 'var, let, const', section: 'variables', anchor: 'declaration-de-variables-var-let-const', type: 'variables', keywords: ['var', 'let', 'const', 'scope', 'hoisting', 'bloc'], description: 'Différences et quand les utiliser' },
+            { title: 'Structures Conditionnelles', section: 'variables', anchor: 'structures-conditionnelles', type: 'variables', keywords: ['if', 'else', 'switch', 'condition', 'ternaire', 'opérateur'], description: 'if, else, switch, opérateur ternaire' },
+            { title: 'Boucles', section: 'variables', anchor: 'boucles', type: 'variables', keywords: ['for', 'while', 'do', 'loop', 'boucle', 'itération', 'foreach'], description: 'for, while, do...while, for...of, for...in' }
+        );
+        
+        // Strings section
+        index.push(
+            { title: 'Introduction aux Strings', section: 'strings', anchor: '', type: 'strings', keywords: ['string', 'chaine', 'texte', 'caractère'], description: 'Manipulation de texte en JavaScript' },
+            { title: 'Propriétés des Strings', section: 'strings', anchor: 'proprietes-essentielles', type: 'strings', keywords: ['length', 'longueur', 'propriété'], description: 'length et autres propriétés' },
+            { title: 'Méthodes de Strings', section: 'strings', anchor: 'methodes-de-manipulation', type: 'strings', keywords: ['toUpperCase', 'toLowerCase', 'substring', 'slice', 'split', 'trim', 'replace', 'includes'], description: 'toUpperCase, toLowerCase, substring, slice...' },
+            { title: 'Template Literals', section: 'strings', anchor: 'template-literals', type: 'strings', keywords: ['template', 'backtick', 'interpolation', '${', 'multiligne'], description: 'Syntaxe moderne avec backticks `${}`' }
+        );
+        
+        // Arrays section
+        index.push(
+            { title: 'Introduction aux Arrays', section: 'arrays', anchor: '', type: 'arrays', keywords: ['array', 'tableau', 'liste', 'collection'], description: 'Créer et manipuler des tableaux' },
+            { title: 'Méthodes de Modification', section: 'arrays', anchor: 'methodes-de-modification', type: 'arrays', keywords: ['push', 'pop', 'shift', 'unshift', 'splice', 'slice'], description: 'push, pop, shift, unshift, splice' },
+            { title: 'Méthodes d\'Itération', section: 'arrays', anchor: 'methodes-diteration', type: 'arrays', keywords: ['forEach', 'map', 'filter', 'reduce', 'find', 'some', 'every', 'sort'], description: 'forEach, map, filter, reduce, find...' },
+            { title: 'map() - Transformer', section: 'arrays', anchor: 'methodes-diteration', type: 'arrays', keywords: ['map', 'transformer', 'conversion'], description: 'Créer un nouveau tableau transformé' },
+            { title: 'filter() - Filtrer', section: 'arrays', anchor: 'methodes-diteration', type: 'arrays', keywords: ['filter', 'filtrer', 'condition', 'sélectionner'], description: 'Garder les éléments selon une condition' },
+            { title: 'reduce() - Réduire', section: 'arrays', anchor: 'methodes-diteration', type: 'arrays', keywords: ['reduce', 'accumuler', 'somme', 'total', 'réduire'], description: 'Réduire un tableau à une valeur' },
+            { title: 'find() & findIndex()', section: 'arrays', anchor: 'methodes-diteration', type: 'arrays', keywords: ['find', 'findIndex', 'chercher', 'trouver', 'recherche'], description: 'Trouver un élément dans un tableau' },
+            { title: 'sort() - Trier', section: 'arrays', anchor: 'methodes-diteration', type: 'arrays', keywords: ['sort', 'trier', 'ordre', 'croissant', 'décroissant'], description: 'Trier les éléments d\'un tableau' }
+        );
+        
+        // Objects section
+        index.push(
+            { title: 'Introduction aux Objets', section: 'objects', anchor: '', type: 'objects', keywords: ['objet', 'object', 'propriété', 'clé', 'valeur'], description: 'Créer et manipuler des objets' },
+            { title: 'Fondamentaux des Objets', section: 'objects', anchor: 'seance-1--fondamentaux-des-objets', type: 'objects', keywords: ['création', 'accès', 'notation', 'point', 'bracket'], description: 'Création, accès aux propriétés' },
+            { title: 'Concepts Avancés', section: 'objects', anchor: 'seance-2--concepts-avances', type: 'objects', keywords: ['this', 'méthode', 'destructuring', 'spread', 'rest'], description: 'this, méthodes, destructuring' },
+            { title: 'Le mot-clé this', section: 'objects', anchor: 'seance-2--concepts-avances', type: 'objects', keywords: ['this', 'contexte', 'binding', 'liaison'], description: 'Comprendre le contexte this' },
+            { title: 'Destructuring', section: 'objects', anchor: 'seance-2--concepts-avances', type: 'objects', keywords: ['destructuring', 'déstructuration', 'extraction'], description: 'Extraire des propriétés facilement' }
+        );
+        
+        // Arrow Functions section
+        index.push(
+            { title: 'Introduction Arrow Functions', section: 'arrow', anchor: '', type: 'arrow', keywords: ['arrow', 'flèche', 'fonction', '=>', 'es6'], description: 'Syntaxe moderne des fonctions' },
+            { title: 'Syntaxe des Arrow Functions', section: 'arrow', anchor: 'definition-et-syntaxe', type: 'arrow', keywords: ['syntaxe', 'flèche', '=>', 'paramètre', 'return'], description: 'Comment écrire une fonction fléchée' },
+            { title: 'this dans Arrow Functions', section: 'arrow', anchor: 'comportement-de-this', type: 'arrow', keywords: ['this', 'contexte', 'lexical', 'binding'], description: 'Comportement spécial de this' },
+            { title: 'Conversion function → arrow', section: 'arrow', anchor: '', type: 'arrow', keywords: ['conversion', 'transformer', 'function', 'arrow', 'syntaxe'], description: 'Passer de function à =>' }
+        );
+        
+        // Exercises
+        index.push(
+            { title: 'Exercices Variables', section: 'exercises-variables', anchor: '', type: 'exercises', keywords: ['exercice', 'pratique', 'variable', 'let', 'const'], description: 'Pratiquer les variables', action: () => loadExercises('variables') },
+            { title: 'Exercices Strings', section: 'exercises-strings', anchor: '', type: 'exercises', keywords: ['exercice', 'pratique', 'string', 'chaine'], description: 'Pratiquer les strings', action: () => loadExercises('strings') },
+            { title: 'Exercices Arrays', section: 'exercises-arrays', anchor: '', type: 'exercises', keywords: ['exercice', 'pratique', 'array', 'tableau'], description: 'Pratiquer les tableaux', action: () => loadExercises('arrays') },
+            { title: 'Exercices Objects', section: 'exercises-objects', anchor: '', type: 'exercises', keywords: ['exercice', 'pratique', 'objet', 'object'], description: 'Pratiquer les objets', action: () => loadExercises('objects') },
+            { title: 'Exercices Arrow Functions', section: 'exercises-arrow', anchor: '', type: 'exercises', keywords: ['exercice', 'pratique', 'arrow', 'flèche', 'map', 'filter', 'reduce'], description: 'Pratiquer map, filter, reduce', action: () => loadExercises('arrowFunctions') },
+            { title: 'Exercices Avancés (1-8)', section: 'exercises-advanced', anchor: '', type: 'exercises', keywords: ['exercice', 'avancé', 'livre', 'restaurant', 'panier', 'bibliothèque'], description: 'Projets complets', action: () => loadExercises('objetsAvances') }
+        );
+        
+        return index;
+    }
+    
+    init() {
+        // Input events
+        this.searchInput.addEventListener('input', (e) => this.handleSearch(e.target.value));
+        this.searchInput.addEventListener('focus', () => this.showResults());
+        
+        // Clear button
+        this.searchClear.addEventListener('click', () => this.clearSearch());
+        
+        // Keyboard navigation
+        this.searchInput.addEventListener('keydown', (e) => this.handleKeydown(e));
+        
+        // Close on click outside
+        document.addEventListener('click', (e) => {
+            if (!this.searchContainer.contains(e.target)) {
+                this.hideResults();
+            }
+        });
+        
+        // Keyboard shortcut (Ctrl+K)
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                this.searchInput.focus();
+                if (window.innerWidth <= 1024) {
+                    this.searchContainer.classList.add('mobile-active');
+                }
+            }
+            if (e.key === 'Escape' && this.searchResults.classList.contains('active')) {
+                this.hideResults();
+                this.searchInput.blur();
+                if (window.innerWidth <= 1024) {
+                    this.searchContainer.classList.remove('mobile-active');
+                }
+            }
+        });
+        
+        // Mobile toggle
+        if (this.searchToggleMobile) {
+            this.searchToggleMobile.addEventListener('click', () => {
+                this.searchContainer.classList.add('mobile-active');
+                setTimeout(() => this.searchInput.focus(), 100);
+            });
+        }
+        
+        // Close mobile on background click
+        this.searchContainer.addEventListener('click', (e) => {
+            if (e.target === this.searchContainer) {
+                this.searchContainer.classList.remove('mobile-active');
+                this.hideResults();
+            }
+        });
+    }
+    
+    handleSearch(query) {
+        query = query.trim().toLowerCase();
+        
+        // Show/hide clear button
+        this.searchClear.style.display = query ? 'flex' : 'none';
+        
+        if (query.length < 2) {
+            this.hideResults();
+            return;
+        }
+        
+        // Search in index
+        const results = this.searchIndex.filter(item => {
+            const searchText = `${item.title} ${item.description} ${item.keywords.join(' ')}`.toLowerCase();
+            return query.split(' ').every(word => searchText.includes(word));
+        });
+        
+        // Sort by relevance (title matches first)
+        results.sort((a, b) => {
+            const aTitle = a.title.toLowerCase().includes(query) ? 0 : 1;
+            const bTitle = b.title.toLowerCase().includes(query) ? 0 : 1;
+            return aTitle - bTitle;
+        });
+        
+        this.currentResults = results;
+        this.selectedIndex = -1;
+        this.renderResults(results, query);
+    }
+    
+    renderResults(results, query) {
+        if (results.length === 0) {
+            this.searchResultsList.innerHTML = '';
+            this.searchNoResults.style.display = 'block';
+            this.searchResults.querySelector('.search-results-header').innerHTML = '<span>Aucun résultat</span>';
+        } else {
+            this.searchNoResults.style.display = 'none';
+            this.searchResults.querySelector('.search-results-header').innerHTML = 
+                `<span>${results.length} résultat${results.length > 1 ? 's' : ''} trouvé${results.length > 1 ? 's' : ''}</span>`;
+            
+            this.searchResultsList.innerHTML = results.map((result, index) => `
+                <div class="search-result-item" data-index="${index}">
+                    <div class="search-result-icon ${result.type}">
+                        <i class="fas ${this.getIcon(result.type)}"></i>
+                    </div>
+                    <div class="search-result-content">
+                        <div class="search-result-title">
+                            ${this.highlightMatch(result.title, query)}
+                            <span class="search-result-section">${this.getSectionName(result.type)}</span>
+                        </div>
+                        <div class="search-result-description">
+                            ${this.highlightMatch(result.description, query)}
+                        </div>
+                    </div>
+                    <div class="search-result-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add click events
+            this.searchResultsList.querySelectorAll('.search-result-item').forEach((item, index) => {
+                item.addEventListener('click', () => this.selectResult(index));
+                item.addEventListener('mouseenter', () => {
+                    this.selectedIndex = index;
+                    this.updateSelection();
+                });
+            });
+        }
+        
+        this.showResults();
+    }
+    
+    highlightMatch(text, query) {
+        if (!query) return text;
+        const words = query.split(' ').filter(w => w.length > 1);
+        let result = text;
+        words.forEach(word => {
+            const regex = new RegExp(`(${word})`, 'gi');
+            result = result.replace(regex, '<mark>$1</mark>');
+        });
+        return result;
+    }
+    
+    getIcon(type) {
+        const icons = {
+            variables: 'fa-database',
+            strings: 'fa-font',
+            arrays: 'fa-list',
+            objects: 'fa-cube',
+            arrow: 'fa-arrow-right',
+            exercises: 'fa-dumbbell'
+        };
+        return icons[type] || 'fa-file';
+    }
+    
+    getSectionName(type) {
+        const names = {
+            variables: 'Variables',
+            strings: 'Strings',
+            arrays: 'Arrays',
+            objects: 'Objects',
+            arrow: 'Arrow Functions',
+            exercises: 'Exercices'
+        };
+        return names[type] || type;
+    }
+    
+    handleKeydown(e) {
+        if (!this.searchResults.classList.contains('active')) return;
+        
+        switch (e.key) {
+            case 'ArrowDown':
+                e.preventDefault();
+                this.selectedIndex = Math.min(this.selectedIndex + 1, this.currentResults.length - 1);
+                this.updateSelection();
+                break;
+            case 'ArrowUp':
+                e.preventDefault();
+                this.selectedIndex = Math.max(this.selectedIndex - 1, 0);
+                this.updateSelection();
+                break;
+            case 'Enter':
+                e.preventDefault();
+                if (this.selectedIndex >= 0) {
+                    this.selectResult(this.selectedIndex);
+                }
+                break;
+        }
+    }
+    
+    updateSelection() {
+        this.searchResultsList.querySelectorAll('.search-result-item').forEach((item, index) => {
+            item.classList.toggle('active', index === this.selectedIndex);
+            if (index === this.selectedIndex) {
+                item.scrollIntoView({ block: 'nearest' });
+            }
+        });
+    }
+    
+    selectResult(index) {
+        const result = this.currentResults[index];
+        if (!result) return;
+        
+        // Execute action if exists (for exercises)
+        if (result.action) {
+            result.action();
+        } else {
+            // Navigate to section
+            const section = result.section.replace('exercises-', '');
+            if (window.app) {
+                window.app.loadSection(section, result.anchor);
+            }
+        }
+        
+        this.clearSearch();
+        this.hideResults();
+        
+        // Close mobile search
+        if (window.innerWidth <= 1024) {
+            this.searchContainer.classList.remove('mobile-active');
+        }
+        
+        // Close sidebar on mobile
+        if (window.app && window.innerWidth <= 1024) {
+            window.app.closeSidebar();
+        }
+    }
+    
+    showResults() {
+        if (this.searchInput.value.trim().length >= 2 || this.currentResults.length > 0) {
+            this.searchResults.classList.add('active');
+        }
+    }
+    
+    hideResults() {
+        this.searchResults.classList.remove('active');
+        this.selectedIndex = -1;
+    }
+    
+    clearSearch() {
+        this.searchInput.value = '';
+        this.searchClear.style.display = 'none';
+        this.currentResults = [];
+        this.hideResults();
+    }
+}
+
 // Load Exercises Function
 function loadExercises(section) {
     const contentArea = document.getElementById('content');
@@ -840,4 +1231,6 @@ function loadExercises(section) {
 // Initialize app when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
     window.app = new JavaScriptLearningApp();
+    window.searchSystem = new SearchSystem();
 });
+
