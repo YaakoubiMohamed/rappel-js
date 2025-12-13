@@ -1155,6 +1155,325 @@ fruits.forEach((fruit, index) => {
                         { check: (code) => code.includes('index') || code.includes('i,') || code.includes('i)'), message: 'Utilisez l\'index' }
                     ]
                 }
+            ],
+            combined: [
+                {
+                    id: 'comb-1',
+                    title: '🛒 Gestion d\'une Liste d\'Achats',
+                    difficulty: 'moyen',
+                    points: 40,
+                    description: `**Combinaison** : Objets + Arrays + Strings + Arrow Functions
+
+Vous avez une liste de produits avec des informations. Vous devez :
+1. Créer un tableau d'objets produits avec \`nom\`, \`prix\`, \`quantité\`
+2. Utiliser une **arrow function** pour calculer le prix total de chaque produit (prix × quantité)
+3. Utiliser **map()** pour transformer le tableau en affichant "\`nom - X€\`"
+4. Utiliser **filter()** pour garder uniquement les produits coûtant plus de 10€
+5. Utiliser **reduce()** pour calculer le total du panier
+
+**Résultat attendu** :
+- Liste formatée des produits
+- Total du panier
+- Liste des articles chers (> 10€)`,
+                    hint: 'Utilisez des arrow functions pour chaque opération. Les méthodes map(), filter(), reduce() travaillent ensemble!',
+                    starterCode: `// Créez votre tableau de produits avec: {nom, prix, quantité}
+const panier = [
+    // À compléter
+];
+
+// 1. Calculez le prix total de chaque produit avec map()
+const produitsFormates = panier.map(/* À compléter */);
+
+// 2. Filtrez les produits chers (> 10€) avec filter()
+const produitsChers = panier.filter(/* À compléter */);
+
+// 3. Calculez le total du panier avec reduce()
+const totalPanier = panier.reduce(/* À compléter */, 0);
+
+console.log("Produits:", produitsFormates);
+console.log("Total:", totalPanier + "€");
+console.log("Produits chers:", produitsChers);
+`,
+                    solution: `const panier = [
+    { nom: "Pommes", prix: 2.50, quantite: 3 },
+    { nom: "Pain", prix: 1.50, quantite: 2 },
+    { nom: "Fromage", prix: 8.99, quantite: 1 },
+    { nom: "Lait", prix: 1.20, quantite: 4 }
+];
+
+// 1. Transformer avec map()
+const produitsFormates = panier.map(p => \`\${p.nom} - \${(p.prix * p.quantite).toFixed(2)}€\`);
+
+// 2. Filtrer avec filter()
+const produitsChers = panier.filter(p => (p.prix * p.quantite) > 10);
+
+// 3. Réduire avec reduce()
+const totalPanier = panier.reduce((total, p) => total + (p.prix * p.quantite), 0);
+
+console.log("Produits:", produitsFormates);
+console.log("Total:", totalPanier.toFixed(2) + "€");
+console.log("Produits chers:", produitsChers);`,
+                    tests: [
+                        { check: (code) => code.includes('[{') && code.includes('nom') && code.includes('prix') && code.includes('quantite'), message: 'Créez un tableau d\'objets avec nom, prix, quantite' },
+                        { check: (code) => code.includes('.map('), message: 'Utilisez map() pour formater' },
+                        { check: (code) => code.includes('.filter('), message: 'Utilisez filter() pour les produits chers' },
+                        { check: (code) => code.includes('.reduce('), message: 'Utilisez reduce() pour le total' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez des arrow functions' }
+                    ]
+                },
+                {
+                    id: 'comb-2',
+                    title: '📚 Système de Gestion de Bibliothèque',
+                    difficulty: 'moyen',
+                    points: 45,
+                    description: `**Combinaison** : Objets imbriqués + Arrays + Strings + Arrow Functions
+
+Créez une petite bibliothèque avec :
+1. Un tableau d'objets \`livres\` contenant : \`titre\`, \`auteur\`, \`pages\`, \`genre\`, \`disponible\` (true/false)
+2. Affichez les titres des livres en **MAJUSCULES** avec \`.toUpperCase()\`
+3. Utilisez **map()** pour créer une description formatée : "\`Titre - Auteur (Pages)\`"
+4. Utilisez **filter()** pour trouver les livres disponibles
+5. Utilisez **filter()** pour trouver les livres d'un certain genre (ex: "Fiction")
+6. Comptez le nombre total de pages avec **reduce()**
+
+**Bonus** : Affichez les auteurs uniques (sans doublons) avec \`.filter()\` et vérification`,
+                    hint: 'Utilisez des arrow functions dans map() et filter(). Attention aux strings : utilisez includes() ou equals',
+                    starterCode: `// Créez votre tableau de livres
+const livres = [
+    // Complétez avec au moins 4 livres
+];
+
+// 1. Affichez les titres en majuscules
+const titresMajuscules = livres.map(/* À compléter */);
+
+// 2. Créez des descriptions formatées
+const descriptions = livres.map(/* À compléter */);
+
+// 3. Trouvez les livres disponibles
+const livresDisponibles = livres.filter(/* À compléter */);
+
+// 4. Trouvez les livres de genre "Fiction"
+const livresFiction = livres.filter(/* À compléter */);
+
+// 5. Comptez les pages totales
+const totalPages = livres.reduce(/* À compléter */, 0);
+
+console.log("Titres:", titresMajuscules);
+console.log("Disponibles:", livresDisponibles.length);
+console.log("Fiction:", livresFiction.length);
+console.log("Total pages:", totalPages);
+`,
+                    solution: `const livres = [
+    { titre: "1984", auteur: "George Orwell", pages: 328, genre: "Fiction", disponible: true },
+    { titre: "Le Seigneur des Anneaux", auteur: "Tolkien", pages: 1000, genre: "Fantaisie", disponible: false },
+    { titre: "Fondation", auteur: "Isaac Asimov", pages: 495, genre: "Science-Fiction", disponible: true },
+    { titre: "Dune", auteur: "Frank Herbert", pages: 680, genre: "Science-Fiction", disponible: true }
+];
+
+// 1. Titres en majuscules
+const titresMajuscules = livres.map(l => l.titre.toUpperCase());
+
+// 2. Descriptions formatées
+const descriptions = livres.map(l => \`\${l.titre} - \${l.auteur} (\${l.pages}p)\`);
+
+// 3. Livres disponibles
+const livresDisponibles = livres.filter(l => l.disponible);
+
+// 4. Livres de genre Fiction/Science-Fiction
+const livresFiction = livres.filter(l => l.genre.includes("Fiction"));
+
+// 5. Total des pages
+const totalPages = livres.reduce((total, l) => total + l.pages, 0);
+
+console.log("Titres:", titresMajuscules);
+console.log("Disponibles:", livresDisponibles.length);
+console.log("Fiction:", livresFiction.length);
+console.log("Total pages:", totalPages);`,
+                    tests: [
+                        { check: (code) => code.includes('[{') && code.includes('titre') && code.includes('auteur'), message: 'Créez un tableau d\'objets livres' },
+                        { check: (code) => code.includes('.toUpperCase('), message: 'Utilisez toUpperCase() pour les titres' },
+                        { check: (code) => code.includes('.map('), message: 'Utilisez map()' },
+                        { check: (code) => code.includes('.filter('), message: 'Utilisez filter() au moins 2 fois' },
+                        { check: (code) => code.includes('.reduce('), message: 'Utilisez reduce()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez des arrow functions' }
+                    ]
+                },
+                {
+                    id: 'comb-3',
+                    title: '👥 Plateforme de Gestion d\'Étudiants',
+                    difficulty: 'difficile',
+                    points: 50,
+                    description: `**Combinaison** : Objets imbriqués complexes + Arrays + Strings + Arrow Functions avancées
+
+Créez un système de gestion d'étudiants :
+1. Créez un tableau d'objets \`etudiants\` avec : \`nom\`, \`prenom\`, \`email\`, \`notes\` (array de nombres), \`niveau\` (string)
+2. Utilisez **map()** avec **arrow function** pour créer un email formaté : "\`prenom.nom@ecole.fr\`"
+3. Calculez la **moyenne** de chaque étudiant avec **reduce()** dans une arrow function
+4. Utilisez **filter()** pour trouver les étudiants ayant une moyenne >= 15
+5. Utilisez **filter()** pour trouver les étudiants du niveau "L2"
+6. **Transformez** chaque étudiant pour ajouter sa moyenne à l'objet avec **map()**
+7. Affichez les prenoms en **Title Case** (ex: "Jean" pas "jean")
+
+**Données pour tester** : 
+- Alice (14, 16, 15)
+- Bob (10, 12, 11)
+- Charlie (18, 17, 19)
+- Diana (15, 14, 16)`,
+                    hint: 'Pour la moyenne: reduce((sum, note) => sum + note, 0) / notes.length. Pour Title Case: toUpperCase()[0] + substring(1).toLowerCase()',
+                    starterCode: `// Créez votre tableau d'étudiants
+const etudiants = [
+    // À compléter avec au moins 4 étudiants
+    // { prenom, nom, email, notes: [...], niveau }
+];
+
+// 1. Générez les emails
+const emails = etudiants.map(/* À compléter */);
+
+// 2. Calculez les moyennes (créez une fonction helper avec arrow function)
+const calculerMoyenne = (notes) => /* À compléter */;
+
+// 3. Étudiants avec moyenne >= 15
+const excellents = etudiants.filter(/* À compléter */);
+
+// 4. Étudiants de niveau L2
+const etudientsL2 = etudiants.filter(/* À compléter */);
+
+// 5. Étudiants avec leur moyenne
+const etudientsAvecMoyenne = etudiants.map(e => ({
+    ...e,
+    moyenne: calculerMoyenne(e.notes)
+}));
+
+console.log("Emails:", emails);
+console.log("Excellents:", excellents);
+console.log("L2:", etudientsL2);
+console.log("Avec moyennes:", etudientsAvecMoyenne);
+`,
+                    solution: `const etudiants = [
+    { prenom: "Alice", nom: "Martin", email: "alice@ecole.fr", notes: [14, 16, 15], niveau: "L2" },
+    { prenom: "Bob", nom: "Durand", email: "bob@ecole.fr", notes: [10, 12, 11], niveau: "L1" },
+    { prenom: "Charlie", nom: "Bernard", email: "charlie@ecole.fr", notes: [18, 17, 19], niveau: "L3" },
+    { prenom: "Diana", nom: "Thomas", email: "diana@ecole.fr", notes: [15, 14, 16], niveau: "L2" }
+];
+
+// 1. Générer emails
+const emails = etudiants.map(e => \`\${e.prenom.toLowerCase()}.\${e.nom.toLowerCase()}@ecole.fr\`);
+
+// 2. Fonction pour calculer la moyenne
+const calculerMoyenne = (notes) => notes.reduce((sum, n) => sum + n, 0) / notes.length;
+
+// 3. Excellents étudiants (moyenne >= 15)
+const excellents = etudiants.filter(e => calculerMoyenne(e.notes) >= 15);
+
+// 4. Étudiants L2
+const etudientsL2 = etudiants.filter(e => e.niveau === "L2");
+
+// 5. Étudiants avec moyenne
+const etudientsAvecMoyenne = etudiants.map(e => ({
+    ...e,
+    moyenne: calculerMoyenne(e.notes).toFixed(2)
+}));
+
+console.log("Emails:", emails);
+console.log("Excellents:", excellents);
+console.log("L2:", etudientsL2);
+console.log("Avec moyennes:", etudientsAvecMoyenne);`,
+                    tests: [
+                        { check: (code) => code.includes('[{') && code.includes('prenom') && code.includes('notes'), message: 'Créez un tableau d\'objets étudiants' },
+                        { check: (code) => code.includes('.map('), message: 'Utilisez map() au moins 2 fois' },
+                        { check: (code) => code.includes('.filter('), message: 'Utilisez filter() au moins 2 fois' },
+                        { check: (code) => code.includes('.reduce('), message: 'Utilisez reduce() pour la moyenne' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez des arrow functions' },
+                        { check: (code) => code.includes('...') || code.includes('spread'), message: 'Utilisez la déstructuration/spread operator pour ajouter moyenne' }
+                    ]
+                },
+                {
+                    id: 'comb-4',
+                    title: '🎬 Gestionnaire de Films avec Évaluations',
+                    difficulty: 'difficile',
+                    points: 55,
+                    description: `**Combinaison** : Objets + Arrays imbriqués + Strings + Arrow Functions chaînées
+
+Créez un système de gestion de films :
+1. Créez un tableau \`films\` avec : \`titre\`, \`annee\`, \`realisateur\`, \`evaluations\` (array de nombres), \`tags\` (array de strings)
+2. Affichez les titres avec l'année formatés : "\`Titre (Année)\`" avec **map()** et **string templates**
+3. Calculez la note moyenne de chaque film avec **reduce()**
+4. Filtrez les films avec une moyenne >= 4 étoiles
+5. Trouvez les films qui contiennent le tag "Action" avec **filter()** et **some()** ou **includes()**
+6. **Chaînez** les opérations : filtrer (moyenne > 4) → map (ajouter moyenne) → sort (par titre)
+7. Formatez les résultats finaux en JSON lisible
+
+**Données** :
+- "The Matrix" (1999) - Wachowski - éval: [5,4,5,4] - tags: ["Action", "Sci-Fi"]
+- "Inception" (2010) - Nolan - éval: [5,5,4,5] - tags: ["Sci-Fi", "Thriller"]
+- "Toy Story" (1995) - Lasseter - éval: [4,4,3,4] - tags: ["Comédie", "Enfants"]`,
+                    hint: 'Chaînez les méthodes : films.filter(...).map(...).sort(...). Utilisez some() pour vérifier si un tag existe',
+                    starterCode: `// Créez votre tableau de films
+const films = [
+    // À compléter
+];
+
+// 1. Affichez les films formatés (titre - année)
+const filmsFormates = films.map(/* À compléter */);
+
+// 2. Fonction pour calculer la moyenne
+const calculerNote = (evaluations) => /* À compléter */;
+
+// 3. Films avec bonne note (>= 4)
+const filmsBonsNotes = films.filter(/* À compléter */);
+
+// 4. Films avec tag "Action"
+const filmsAction = films.filter(/* À compléter */);
+
+// 5. Chaîner: filtrer + map (ajouter moyenne) + sort par titre
+const filmsTriés = films
+    .filter(/* À compléter */)
+    .map(/* À compléter */)
+    .sort(/* À compléter */);
+
+console.log("Formatés:", filmsFormates);
+console.log("Bons films:", filmsBonsNotes.length);
+console.log("Action:", filmsAction);
+console.log("Résultat final:", filmsTriés);
+`,
+                    solution: `const films = [
+    { titre: "The Matrix", annee: 1999, realisateur: "Wachowski", evaluations: [5,4,5,4], tags: ["Action", "Sci-Fi"] },
+    { titre: "Inception", annee: 2010, realisateur: "Nolan", evaluations: [5,5,4,5], tags: ["Sci-Fi", "Thriller"] },
+    { titre: "Toy Story", annee: 1995, realisateur: "Lasseter", evaluations: [4,4,3,4], tags: ["Comédie", "Enfants"] }
+];
+
+// 1. Formatage
+const filmsFormates = films.map(f => \`\${f.titre} (\${f.annee})\`);
+
+// 2. Calculer la moyenne
+const calculerNote = (evaluations) => (evaluations.reduce((s, n) => s + n, 0) / evaluations.length).toFixed(2);
+
+// 3. Bons films
+const filmsBonsNotes = films.filter(f => parseFloat(calculerNote(f.evaluations)) >= 4);
+
+// 4. Films Action
+const filmsAction = films.filter(f => f.tags.some(tag => tag === "Action"));
+
+// 5. Chaîner les opérations
+const filmsTriés = films
+    .filter(f => parseFloat(calculerNote(f.evaluations)) >= 4)
+    .map(f => ({ ...f, note: calculerNote(f.evaluations) }))
+    .sort((a, b) => a.titre.localeCompare(b.titre));
+
+console.log("Formatés:", filmsFormates);
+console.log("Bons films:", filmsBonsNotes.length);
+console.log("Action:", filmsAction);
+console.log("Résultat final:", filmsTriés);`,
+                    tests: [
+                        { check: (code) => code.includes('[{') && code.includes('titre') && code.includes('evaluations'), message: 'Créez un tableau de films avec evaluations' },
+                        { check: (code) => code.includes('.map('), message: 'Utilisez map()' },
+                        { check: (code) => code.includes('.filter('), message: 'Utilisez filter()' },
+                        { check: (code) => code.includes('.reduce('), message: 'Utilisez reduce()' },
+                        { check: (code) => code.includes('.sort('), message: 'Utilisez sort()' },
+                        { check: (code) => code.includes('=>'), message: 'Utilisez des arrow functions' },
+                        { check: (code) => code.match(/\.filter.*\.map.*\.sort/) || code.match(/\.filter.*\.map/) || code.includes('filter('), message: 'Chaînez les opérations' }
+                    ]
+                }
             ]
         };
     }
@@ -1296,7 +1615,8 @@ fruits.forEach((fruit, index) => {
             objects: 'Objects',
             loops: 'Boucles',
             objetsAvances: 'Exercices Avancés (1-8)',
-            arrowFunctions: 'Arrow Functions & Méthodes de Tableaux'
+            arrowFunctions: 'Arrow Functions & Méthodes de Tableaux',
+            combined: 'Exercices Combinés (Projets)'
         };
 
         let html = `
