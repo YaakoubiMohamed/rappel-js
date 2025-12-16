@@ -331,6 +331,9 @@ function maChambre() {
 console.log(maisonEntiere);      // ✅ OK - accessible
 console.log(dansLaChambre);   // ❌ ERREUR - pas accessible ici !
 console.log(coinBureau);      // ❌ ERREUR - pas accessible ici !
+
+// Appel de la fonction pour démontrer
+maChambre();
 \`\`\`
 
 #### 🚀 Qu'est-ce que le Hoisting ? - "JavaScript Lit Tout d'Abord"

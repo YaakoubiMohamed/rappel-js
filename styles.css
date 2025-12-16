@@ -1171,6 +1171,7 @@ body {
 /* Playground */
 .playground-content {
     width: 1200px;
+    max-width: 95vw;
 }
 
 .playground-container {
@@ -1183,6 +1184,8 @@ body {
 .editor-section, .output-section {
     display: flex;
     flex-direction: column;
+    min-height: 0;
+    height: 100%;
 }
 
 .editor-header, .output-header {
@@ -1335,6 +1338,7 @@ body {
     background: var(--bg-primary);
     padding: 1.5rem;
     overflow-y: auto;
+    min-height: 0;
     font-family: 'Courier New', monospace;
     font-size: 0.95rem;
 }
