@@ -1,5 +1,7 @@
 # 📚 Guide d'Apprentissage JavaScript - Rappel JS
 
+🔗 **Démo en ligne** : [rappel-js.vercel.app](https://rappel-js.vercel.app)
+
 Bienvenue dans votre guide complet pour apprendre JavaScript ! Ce projet contient des fichiers JavaScript interactifs pour maîtriser les concepts fondamentaux du langage.
 
 ## 🎯 Objectifs Pédagogiques
