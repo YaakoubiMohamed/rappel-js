@@ -278,6 +278,16 @@
     }
 }
 
+@media (max-width: 480px) {
+    /* Indented lines (e.g. inside setTimeout/then callbacks) otherwise need
+       horizontal scrolling to read on a phone-width screen - the block itself
+       still scrolls within its own container (never the page), this just
+       shrinks text so more of a typical line is visible without scrolling. */
+    .lesson-code {
+        font-size: 0.8rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .lesson-line, .lesson-controls button {
         transition: none;
