@@ -4777,6 +4777,29 @@ console.log('4: sync end');
 
 👁️ Clique sur **Visualiser** sous ce code pour voir le code synchrone s'exécuter, puis la Promise, puis seulement après, le setTimeout.
 
+## 🖱️ Et les Événements du DOM ? Pourquoi le Clic Déclenche Plusieurs Gestionnaires
+
+**Piège fréquent** : si un bouton est DANS une div, et que les DEUX ont un gestionnaire de clic, cliquer sur le bouton déclenche LES DEUX — pas seulement celui du bouton.
+
+\`\`\`javascript
+// HTML : <div id="outer"><button id="inner">Clique-moi</button></div>
+
+document.getElementById('outer').addEventListener('click', () => {
+    console.log('outer entendu');
+});
+
+document.getElementById('inner').addEventListener('click', () => {
+    console.log('inner entendu');
+});
+
+document.getElementById('inner').click();
+// Affiche : "inner entendu" PUIS "outer entendu" - jamais l'inverse !
+\`\`\`
+
+**Pourquoi ?** Un clic n'atteint pas que l'élément cliqué (la "cible"). Il REMONTE ensuite vers chaque parent, un par un, jusqu'à \`document\` — c'est la **propagation** (bubbling). Chaque gestionnaire rencontré en chemin s'exécute, dans cet ordre : cible d'abord, puis parents.
+
+👁️ Clique sur **Visualiser** sous ce code pour voir l'événement partir du bouton cliqué et remonter, un par un, vers ses parents.
+
 ## 📋 Définition et Syntaxe
 
 ### 🤔 Qu'est-ce qu'une fonction fléchée ?

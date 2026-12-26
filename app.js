@@ -849,6 +849,21 @@ class JavaScriptLearningApp {
             // ═══════════════════════════════════════════════════════════════
             // REFERENCE ERRORS
             // ═══════════════════════════════════════════════════════════════
+            // Checked BEFORE the generic "is not defined" pattern below (first
+            // match wins): document/window/navigator aren't undeclared variables
+            // here, they genuinely don't exist - this code runs in a Web Worker
+            // sandbox (sandbox-worker.js), which has no DOM by design. Telling the
+            // learner to "declare the variable" would be actively misleading for
+            // the site's DOM/events examples.
+            {
+                pattern: /^(document|window|navigator|localStorage|alert|location) is not defined/i,
+                type: 'ReferenceError',
+                getExplanation: (match) => `"${match[1]}" n'existe pas ici : ce code tourne dans un bac à sable isolé (Web Worker) qui n'a pas accès à la page web (ni DOM, ni navigateur).\n` +
+                    `C'est volontaire : ça protège la page pendant que ton code s'exécute.`,
+                getSolution: () => `Le terrain de jeu est fait pour la logique JavaScript pure (variables, tableaux, objets, fonctions...), pas pour manipuler une vraie page.\n` +
+                    `Pour du code qui touche au DOM (document.getElementById, addEventListener...), utilise la visualisation de la leçon plutôt que le bouton "Essayer".`,
+                getCorrectedCode: null
+            },
             {
                 pattern: /(\w+) is not defined/i,
                 type: 'ReferenceError',
