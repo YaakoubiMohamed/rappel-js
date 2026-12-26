@@ -784,10 +784,10 @@ class JavaScriptLearningApp {
         document.getElementById(modalId).classList.remove('active');
     }
 
-    runCode() {
+    async runCode() {
         const code = document.getElementById('codeEditor').value;
         const output = document.getElementById('codeOutput');
-        
+
         if (!code.trim()) {
             this.toast.show('Veuillez entrer du code à exécuter', 'warning');
             return;
@@ -796,63 +796,36 @@ class JavaScriptLearningApp {
         // Clear previous output
         output.innerHTML = '';
 
-        // Override console methods
-        const originalLog = console.log;
-        const originalError = console.error;
-        const originalWarn = console.warn;
+        // Runs in a Worker (sandbox-runner.js / sandbox-worker.js): isolated from the
+        // page's DOM and app state, and a boucle infinie gets terminated automatically
+        // after SandboxRunner.TIMEOUT_MS instead of freezing this tab (the old eval()
+        // here had no such protection).
+        const result = await window.SandboxRunner.runSandboxed(code);
+        const outputLines = result.logs.map(line => ({ type: line.type, content: line.text }));
 
-        const outputLines = [];
-
-        console.log = (...args) => {
-            outputLines.push({ type: 'log', content: args.map(arg => this.formatOutput(arg)).join(' ') });
-        };
-
-        console.error = (...args) => {
-            outputLines.push({ type: 'error', content: args.map(arg => this.formatOutput(arg)).join(' ') });
-        };
-
-        console.warn = (...args) => {
-            outputLines.push({ type: 'warn', content: args.map(arg => this.formatOutput(arg)).join(' ') });
-        };
-
-        try {
-            // Execute code
-            eval(code);
+        if (result.ok) {
             this.toast.show('Code exécuté avec succès!', 'success', 2000);
-        } catch (error) {
-            // Get detailed error analysis
-            const errorAnalysis = this.analyzeError(error, code);
-            
-            // Display error message
-            outputLines.push({ type: 'error', content: `❌ ${error.message}` });
-            
-            // Display error explanation
-            outputLines.push({ 
-                type: 'error-explanation', 
-                content: `\n📖 EXPLICATION DE L'ERREUR:\n${errorAnalysis.explanation}` 
+        } else {
+            const errorAnalysis = this.analyzeError(result.error, code);
+
+            outputLines.push({ type: 'error', content: `❌ ${result.error.message}` });
+            outputLines.push({
+                type: 'error-explanation',
+                content: `\n📖 EXPLICATION DE L'ERREUR:\n${errorAnalysis.explanation}`
             });
-            
-            // Display solution
-            outputLines.push({ 
-                type: 'error-solution', 
-                content: `\n💡 SOLUTION (Bonnes Pratiques):\n${errorAnalysis.solution}` 
+            outputLines.push({
+                type: 'error-solution',
+                content: `\n💡 SOLUTION (Bonnes Pratiques):\n${errorAnalysis.solution}`
             });
-            
-            // Display corrected code if available
             if (errorAnalysis.correctedCode) {
-                outputLines.push({ 
-                    type: 'error-code', 
-                    content: `\n✅ EXEMPLE CORRIGÉ:\n${errorAnalysis.correctedCode}` 
+                outputLines.push({
+                    type: 'error-code',
+                    content: `\n✅ EXEMPLE CORRIGÉ:\n${errorAnalysis.correctedCode}`
                 });
             }
-            
-            this.toast.show('Erreur dans votre code', 'error');
-        }
 
-        // Restore console methods
-        console.log = originalLog;
-        console.error = originalError;
-        console.warn = originalWarn;
+            this.toast.show(result.timedOut ? 'Code arrêté (trop long)' : 'Erreur dans votre code', 'error');
+        }
 
         // Display output
         if (outputLines.length === 0) {
@@ -865,13 +838,6 @@ class JavaScriptLearningApp {
                 output.appendChild(div);
             });
         }
-    }
-
-    formatOutput(value) {
-        if (typeof value === 'object' && value !== null) {
-            return JSON.stringify(value, null, 2);
-        }
-        return String(value);
     }
 
     analyzeError(error, code) {
@@ -1340,7 +1306,41 @@ class JavaScriptLearningApp {
             });
             pre.style.position = 'relative';
             pre.appendChild(button);
+
+            this.addVisualizeButtonIfMatched(pre, block);
         });
+    }
+
+    // Matches a rendered code block against registered lesson data (window.lessonSteps)
+    // by normalized text, and adds a "Visualiser" button that mounts the lesson panel inline.
+    addVisualizeButtonIfMatched(pre, block) {
+        if (!window.lessonSteps || !window.LessonEngine) return;
+        // Markdown code blocks keep "// explanation" comments for readers who don't click
+        // Visualiser; the lesson's generated code has none, so comments are stripped before
+        // comparing. Simple line-trailing strip - fine here since this snippet has no "//" in strings.
+        const normalize = s => s.split('\n').map(line => line.replace(/\/\/.*$/, '').trim()).filter(Boolean).join('\n');
+        const blockText = normalize(block.textContent);
+
+        const lessonId = Object.keys(window.lessonSteps).find(id => {
+            const lessonCode = window.lessonSteps[id].generate().code;
+            return normalize(lessonCode) === blockText;
+        });
+        if (!lessonId) return;
+
+        const button = document.createElement('button');
+        button.className = 'try-button lesson-visualize-button';
+        button.innerHTML = '<i class="fas fa-eye"></i> Visualiser';
+        button.addEventListener('click', () => {
+            let panel = pre.nextElementSibling;
+            if (!panel || !panel.classList.contains('lesson-panel')) {
+                panel = document.createElement('div');
+                panel.className = 'lesson-panel';
+                pre.insertAdjacentElement('afterend', panel);
+                window.LessonEngine.mount(panel, lessonId);
+            }
+            panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        pre.appendChild(button);
     }
 
     typeCodeIntoEditor(code, speed = 10) {

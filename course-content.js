@@ -905,6 +905,20 @@ console.log(inventaireJoueur); // ["épée magique", "potion", "bouclier"]
 // - Mais on peut changer ce qu'il y a dans le sac
 \`\`\`
 
+#### 🎲 Et pour un Nombre ? Une Toute Autre Histoire
+
+**Important** : tout ça, c'était pour les tableaux et objets. Pour un nombre (ou une string, un booléen), \`=\` copie la **valeur** dans une boîte complètement neuve — rien n'est jamais partagé.
+
+\`\`\`javascript
+let score = 10;
+let scoreCopie = score;
+scoreCopie = scoreCopie + 5;
+console.log(score);        // 10 - inchangé !
+console.log(scoreCopie);   // 15 - sa propre boîte
+\`\`\`
+
+👁️ Clique sur **Visualiser** sous ce code pour voir \`score\` et \`scoreCopie\` dans deux boîtes séparées dès le départ — contrairement à \`fruits\`/\`panier\` plus haut dans la section Arrays.
+
 #### 🔒 Vraie Immutabilité avec Object.freeze()
 \`\`\`javascript
 // Pour une vraie protection, utilisez Object.freeze()
@@ -985,6 +999,26 @@ function traiterDonnees() {
     // ... code ...
 }
 \`\`\`
+
+### 🔍 Pourquoi var Donne Toujours la Même Valeur
+
+**La vraie raison** : une fonction créée dans une boucle ne mémorise pas la VALEUR de \`i\`, mais une FLÈCHE vers sa boîte. Avec \`var\`, il n'y a qu'UNE SEULE boîte pour \`i\`, partagée par tout le monde. Avec \`let\`, chaque tour de boucle reçoit sa PROPRE boîte.
+
+\`\`\`javascript
+var resultatsVar = [];
+for (var i = 0; i < 3; i++) {
+    resultatsVar.push(() => i);
+}
+console.log(resultatsVar.map(f => f())); // [3, 3, 3]
+
+let resultatsLet = [];
+for (let i = 0; i < 3; i++) {
+    resultatsLet.push(() => i);
+}
+console.log(resultatsLet.map(f => f())); // [0, 1, 2]
+\`\`\`
+
+👁️ Clique sur **Visualiser** sous ce code pour voir les 3 fonctions \`var\` pointer vers une seule boîte partagée, pendant que les 3 fonctions \`let\` gardent chacune leur propre boîte en vie.
 
 ## 🔀 Structures Conditionnelles
 
@@ -1336,6 +1370,19 @@ function genererTableMultiplication(nombre, limite = 10) {
 console.log(genererTableMultiplication(7, 5));
 // ["7 × 1 = 7", "7 × 2 = 14", "7 × 3 = 21", "7 × 4 = 28", "7 × 5 = 35"]
 \`\`\`
+
+#### 👣 Quand la Condition Est-Elle Vraiment Vérifiée ?
+
+**Piège fréquent** : la condition d'une boucle \`for\` est vérifiée AVANT chaque tour, y compris celui qui arrête la boucle. Elle n'est pas vérifiée "une fois au début" !
+
+\`\`\`javascript
+for (let i = 0; i < 3; i++) {
+    console.log(i);
+}
+// Affiche : 0, 1, 2 (pas 3 ! la condition arrête la boucle AVANT ce tour)
+\`\`\`
+
+👁️ Clique sur **Visualiser** sous ce code pour voir, étape par étape, chaque vérification de \`i < 3\`, chaque tour, et chaque \`i++\` — y compris la toute dernière vérification qui arrête la boucle.
 
 ### 🔄 Boucle while - "Tant Que..."
 
@@ -2418,6 +2465,19 @@ function formaterNomPropre(nom) {
 console.log(formaterNomPropre("jean-claude VAN DAMME")); // "Jean-claude Van Damme"
 \`\`\`
 
+### 🔒 toUpperCase() ne change jamais l'original
+
+**Important** : une string, c'est comme une boîte qu'on ne peut jamais repeindre. \`toUpperCase()\` ne touche pas à la boîte de départ — il en crée une **toute nouvelle**.
+
+\`\`\`javascript
+let prenom = "alice";
+let prenomMaj = prenom.toUpperCase();
+console.log(prenom);        // "alice" - inchangé !
+console.log(prenomMaj);     // "ALICE" - une nouvelle boîte
+\`\`\`
+
+👁️ Clique sur **Visualiser** sous ce code pour voir \`prenom\` et \`prenomMaj\` pointer chacun vers leur propre boîte, séparée.
+
 ### ✂️ trim(), trimStart(), trimEnd()
 
 \`\`\`javascript
@@ -2802,6 +2862,21 @@ let notifs = new GestionnaireNotifications();
 console.log(notifs.ajouterNotification("Nouveau message", "success"));
 \`\`\`
 
+### 🔗 push() et le piège de la référence partagée
+
+**Important** : un tableau, c'est comme une boîte avec une étiquette. Si tu donnes la même étiquette à deux variables, elles pointent vers la **même boîte** — pas vers deux boîtes identiques.
+
+\`\`\`javascript
+let fruits = ["pomme", "banane"];
+let panier = fruits;        // panier pointe vers le MÊME tableau
+panier.push("kiwi");
+console.log(fruits);        // ["pomme", "banane", "kiwi"] - fruits a changé aussi !
+fruits.pop();
+console.log(panier.length); // 2
+\`\`\`
+
+👁️ Clique sur **Visualiser** sous ce code pour voir, étape par étape, comment \`fruits\` et \`panier\` pointent vers le même tableau en mémoire.
+
 ### 🔝 unshift() - Ajouter au début
 
 \`\`\`javascript
@@ -3130,6 +3205,18 @@ console.log(calculerPrixTTC(prix));
 */
 \`\`\`
 
+### 👣 Que Se Passe-t-il, Élément par Élément ?
+
+**map() ne transforme pas le tableau de départ.** Il en construit un tout nouveau, à côté, en traitant chaque élément un par un.
+
+\`\`\`javascript
+let nombres = [1, 2, 3];
+let carres = nombres.map(n => n * n);
+console.log(carres); // [1, 4, 9]
+\`\`\`
+
+👁️ Clique sur **Visualiser** sous ce code pour voir \`map()\` lire chaque élément de \`nombres\` un par un, et remplir \`carres\` au fur et à mesure — sans jamais toucher à \`nombres\`.
+
 ### 🔍 filter() - Filtrer les éléments
 
 \`\`\`javascript
@@ -3199,6 +3286,18 @@ let ventes = [
 
 console.log(analyserVentes(ventes));
 \`\`\`
+
+### 👣 Un Seul Accumulateur, Mis à Jour à Chaque Étape
+
+**Différence avec map()** : map() construit un NOUVEAU tableau, élément par élément. reduce() garde UNE SEULE valeur (l'accumulateur) et la met à jour à chaque étape.
+
+\`\`\`javascript
+let nombres = [1, 2, 3, 4];
+let somme = nombres.reduce((acc, n) => acc + n, 0);
+console.log(somme); // 10
+\`\`\`
+
+👁️ Clique sur **Visualiser** sous ce code pour voir l'accumulateur \`acc\` grandir étape par étape : 0 → 1 → 3 → 6 → 10 — une seule boîte qui change, jamais un nouveau tableau.
 
 ## 🔄 Méthodes de Tri
 
@@ -4133,6 +4232,21 @@ console.log(utilisateur.changerEmail("j@test.com")); // Affiche : "Email mis à 
 console.log(utilisateur.email);                 // Affiche : "j@test.com"
 \`\`\`
 
+#### ⚠️ Le Piège : \`this\` dans une Fonction Fléchée
+
+**Important** : une fonction fléchée n'a **pas son propre \`this\`**. Elle emprunte celui de l'endroit où elle a été écrite — jamais celui de l'objet sur lequel on l'appelle.
+
+\`\`\`javascript
+const chat = { nom: "Felix" };
+chat.direBonjour = function() { return this.nom; };
+chat.direBonjourFleche = () => this.nom;
+
+console.log(chat.direBonjour());        // "Felix" - this = chat
+console.log(chat.direBonjourFleche());  // undefined - this ne pointe pas vers chat !
+\`\`\`
+
+👁️ Clique sur **Visualiser** sous ce code pour voir \`this\` pointer vers \`chat\` dans un cas, et vers tout autre chose dans l'autre.
+
 ### 2.4 Itérer sur les Propriétés d'un Objet
 
 #### 🔄 Boucle \`for...in\`
@@ -4174,9 +4288,28 @@ console.log(valeurs); // Affiche : ["Laptop", 999, 15]
 
 // Obtenir les paires clé-valeur
 const entrees = Object.entries(produit);
-console.log(entrees); 
+console.log(entrees);
 // Affiche : [["nom", "Laptop"], ["prix", 999], ["stock", 15]]
 \`\`\`
+
+### 2.5 Copier un Objet : le Piège de la Copie Superficielle
+
+Pour copier un objet sans le modifier, on utilise le **spread** \`{...objet}\` (ou \`Object.assign({}, objet)\`). Mais attention : cette copie n'est **superficielle** (shallow) !
+
+\`\`\`javascript
+const original = { nom: "Alice", adresse: { ville: "Paris" } };
+const copie = { ...original };
+
+copie.nom = "Bob";
+copie.adresse.ville = "Lyon";
+
+console.log(original.nom);            // "Alice" - inchangé !
+console.log(original.adresse.ville);  // "Lyon" - changé aussi !
+\`\`\`
+
+**Pourquoi ?** Le spread copie chaque propriété de premier niveau. Pour \`nom\` (une string), ça donne une vraie copie indépendante. Mais pour \`adresse\` (un objet), ce qui est copié c'est la **flèche** vers cet objet — \`original.adresse\` et \`copie.adresse\` pointent donc vers la **même boîte**.
+
+👁️ Clique sur **Visualiser** sous ce code pour voir \`original\` et \`copie\` dans deux boîtes séparées, mais leur \`adresse\` pointer vers une seule et même boîte partagée.
 
 ---
 

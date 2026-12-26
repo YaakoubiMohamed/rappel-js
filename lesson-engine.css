@@ -1,0 +1,278 @@
+/* Lesson Engine - step-by-step "behind the scenes" visualizations.
+   Reuses the site's existing theme variables (styles.css:1-19), so it
+   follows light/dark mode automatically. */
+
+.lesson-panel {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1rem 0;
+}
+
+.lesson-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: end;
+    margin-bottom: 1rem;
+}
+
+.lesson-inputs label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    gap: 0.25rem;
+}
+
+.lesson-inputs input {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+.lesson-apply {
+    padding: 0.45rem 0.9rem;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary-color);
+    color: #fff;
+    cursor: pointer;
+}
+
+.lesson-code {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    margin: 0 0 1rem;
+}
+
+.lesson-line {
+    display: block;
+    padding: 0 0.5rem;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+
+.lesson-line.active {
+    background: rgba(102, 126, 234, 0.35);
+    outline: 1px solid var(--primary-color);
+}
+
+.lesson-stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.lesson-col h5 {
+    margin: 0 0 0.5rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.lesson-vars, .lesson-heap {
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.lesson-var-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.7rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    width: fit-content;
+}
+
+.lesson-var-name {
+    font-family: 'Fira Code', monospace;
+    font-weight: 600;
+}
+
+.lesson-array-box {
+    padding: 0.6rem;
+    border-radius: 10px;
+    border: 2px solid var(--border-color);
+    background: var(--bg-primary);
+}
+
+.lesson-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.lesson-slot {
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    font-family: 'Fira Code', monospace;
+    transition: box-shadow 0.2s ease;
+}
+
+.lesson-slot-active {
+    box-shadow: 0 0 0 2px var(--warning-color);
+    background: var(--bg-primary);
+}
+
+.lesson-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    vertical-align: middle;
+}
+
+.lesson-console-line {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.lesson-dot-1 { background: var(--primary-color); }
+.lesson-dot-2 { background: var(--accent-color); }
+.lesson-dot-3 { background: var(--success-color); }
+.lesson-dot-4 { background: var(--warning-color); }
+.lesson-dot-5 { background: var(--secondary-color); }
+.lesson-dot-6 { background: var(--danger-color); }
+
+.lesson-array-box.lesson-dot-1 { border-color: var(--primary-color); }
+.lesson-array-box.lesson-dot-2 { border-color: var(--accent-color); }
+.lesson-array-box.lesson-dot-3 { border-color: var(--success-color); }
+.lesson-array-box.lesson-dot-4 { border-color: var(--warning-color); }
+.lesson-array-box.lesson-dot-5 { border-color: var(--secondary-color); }
+.lesson-array-box.lesson-dot-6 { border-color: var(--danger-color); }
+
+.lesson-console {
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    min-height: 2rem;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+}
+
+.lesson-narration {
+    min-height: 1.4em;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.lesson-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+}
+
+.lesson-controls button {
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.lesson-controls button:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.lesson-speed {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.lesson-predict, .lesson-exercise {
+    border-top: 1px solid var(--border-color);
+    padding-top: 1rem;
+    margin-top: 1rem;
+}
+
+.lesson-predict-option {
+    display: block;
+    margin: 0.3rem 0;
+}
+
+.lesson-predict-result.correct { color: var(--success-color); }
+.lesson-predict-result.incorrect { color: var(--danger-color); }
+
+.lesson-exercise-code {
+    width: 100%;
+    min-height: 90px;
+    font-family: 'Fira Code', monospace;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0.5rem;
+    margin: 0.5rem 0;
+}
+
+.lesson-exercise-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.lesson-exercise-result {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.lesson-exercise-result .test-pass { color: var(--success-color); }
+.lesson-exercise-result .test-fail { color: var(--danger-color); }
+
+.lesson-exercise-solution-code {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 0.5rem;
+    border-radius: 8px;
+    white-space: pre-wrap;
+}
+
+.lesson-visualize-button {
+    position: absolute;
+    top: 0.5rem;
+    right: 6.5rem;
+}
+
+@media (max-width: 768px) {
+    .lesson-stage {
+        grid-template-columns: 1fr;
+    }
+    .lesson-visualize-button {
+        position: static;
+        margin-top: 0.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lesson-line, .lesson-controls button {
+        transition: none;
+    }
+}

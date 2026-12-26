@@ -1642,7 +1642,7 @@ console.log("Résultat final:", filmsTriés);`,
         return html;
     }
 
-    runExercise(exerciseId, section) {
+    async runExercise(exerciseId, section) {
         const exercise = this.findExerciseById(exerciseId, section);
         if (!exercise) return;
 
@@ -1655,24 +1655,15 @@ console.log("Résultat final:", filmsTriés);`,
         // Test the code
         const testResults = this.testCode(exercise, userCode);
 
-        // Execute the code and capture output
-        let consoleOutput = [];
-        const originalLog = console.log;
-        console.log = (...args) => {
-            consoleOutput.push(args.map(arg => 
-                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
-            ).join(' '));
-            originalLog(...args);
-        };
-
-        try {
-            eval(userCode);
-        } catch (error) {
-            consoleOutput.push(`❌ Erreur: ${error.message}`);
+        // Execute in a Worker (sandbox-runner.js) instead of eval() on the main thread -
+        // same reasoning as app.js's runCode(), so a learner's boucle infinie here can't
+        // freeze the tab either.
+        const result = await window.SandboxRunner.runSandboxed(userCode);
+        const consoleOutput = result.logs.map(line => line.text);
+        if (!result.ok) {
+            consoleOutput.push(`❌ Erreur: ${result.error.message}`);
             testResults.passed = false;
         }
-
-        console.log = originalLog;
 
         // Display results
         outputDiv.style.display = 'block';
