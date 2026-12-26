@@ -260,16 +260,8 @@
                         </button>
                     </div>
                     <div class="code-editor-wrapper">
-                        <pre class="code-highlight" id="codeHighlight" aria-hidden="true"><code id="highlightedCode"></code></pre>
-                        <textarea id="codeEditor" class="code-editor" spellcheck="false" placeholder="// Écrivez votre code JavaScript ici...
-console.log('Bonjour le monde!');
-
-let nom = 'Alice';
-let age = 25;
-
-console.log(`Je m'appelle ${nom} et j'ai ${age} ans.`);"></textarea>
+                        <div id="codeEditor" class="code-editor-mount"></div>
                     </div>
-                    <div class="editor-line-numbers" id="lineNumbers"></div>
                 </div>
                 <div class="output-section">
                     <div class="output-header">
@@ -312,6 +304,8 @@ console.log(`Je m'appelle ${nom} et j'ai ${age} ans.`);"></textarea>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha512-7eHRwcbYkK4d9g/6tD/mhkf++eoTHwpNM9woBxtPUBWm67zeAfFC+HrdoE2GanKeocly/VxeLvIqwvCdk7qScg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script src="sandbox-runner.js"></script>
+    <script src="codemirror-bundle.js"></script>
+    <script src="codemirror-editor.js"></script>
     <script src="course-content.js"></script>
     <script src="content-loader.js"></script>
     <script src="exercises.js"></script>

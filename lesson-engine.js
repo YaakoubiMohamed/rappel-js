@@ -365,7 +365,7 @@
             exEl.innerHTML = `
                 <h5>À toi de jouer : ${escapeHtml(ex.title)}</h5>
                 <p>${escapeHtml(ex.description)}</p>
-                <textarea class="lesson-exercise-code" name="${ex.id}-code" spellcheck="false"></textarea>
+                <div class="lesson-exercise-code" name="${ex.id}-code"></div>
                 <div class="lesson-exercise-actions">
                     <button type="button" class="lesson-exercise-check">Vérifier</button>
                     <button type="button" class="lesson-exercise-solution">Voir la solution</button>
@@ -374,11 +374,11 @@
                 <pre class="lesson-exercise-solution-code" hidden></pre>
             `;
             // textContent only below: starterCode/solution can contain user-influenced text, never parsed as HTML.
-            exEl.querySelector('.lesson-exercise-code').value = ex.starterCode;
+            const exerciseEditor = window.CodeEditor.create(exEl.querySelector('.lesson-exercise-code'), { doc: ex.starterCode });
             exEl.querySelector('.lesson-exercise-solution-code').textContent = ex.solution;
 
             exEl.querySelector('.lesson-exercise-check').addEventListener('click', () => {
-                const code = exEl.querySelector('.lesson-exercise-code').value;
+                const code = exerciseEditor.getValue();
                 const resultEl = exEl.querySelector('.lesson-exercise-result');
                 resultEl.innerHTML = '';
                 ex.tests.forEach(t => {

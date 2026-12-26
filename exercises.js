@@ -4,6 +4,7 @@ class ExerciseSystem {
         this.exercises = this.loadExercises();
         this.userScores = JSON.parse(localStorage.getItem('exerciseScores')) || {};
         this.currentExercise = null;
+        this.editors = {};
     }
 
     loadExercises() {
@@ -1578,7 +1579,7 @@ console.log("Résultat final:", filmsTriés);`,
                             </button>
                         </div>
                     </div>
-                    <textarea class="exercise-code-editor" id="editor-${exercise.id}">${exercise.starterCode}</textarea>
+                    <div class="exercise-code-editor" id="editor-${exercise.id}"></div>
                 </div>
 
                 <div class="exercise-output" id="output-${exercise.id}" style="display: none;">
@@ -1642,15 +1643,24 @@ console.log("Résultat final:", filmsTriés);`,
         return html;
     }
 
+    mountEditorsForSection(section) {
+        const exercises = this.getExercisesBySection(section);
+        exercises.forEach(exercise => {
+            const mount = document.getElementById(`editor-${exercise.id}`);
+            if (mount) {
+                this.editors[exercise.id] = window.CodeEditor.create(mount, { doc: exercise.starterCode });
+            }
+        });
+    }
+
     async runExercise(exerciseId, section) {
         const exercise = this.findExerciseById(exerciseId, section);
         if (!exercise) return;
 
-        const codeEditor = document.getElementById(`editor-${exerciseId}`);
         const outputDiv = document.getElementById(`output-${exerciseId}`);
         const contentDiv = document.getElementById(`content-${exerciseId}`);
 
-        const userCode = codeEditor.value;
+        const userCode = this.editors[exerciseId].getValue();
 
         // Test the code
         const testResults = this.testCode(exercise, userCode);
@@ -1740,11 +1750,10 @@ console.log("Résultat final:", filmsTriés);`,
 
     resetExercise(exerciseId) {
         const card = document.querySelector(`[data-exercise-id="${exerciseId}"]`);
-        const editor = card.querySelector('.exercise-code-editor');
         const exercise = Object.values(this.exercises).flat().find(ex => ex.id === exerciseId);
-        
+
         if (exercise) {
-            editor.value = exercise.starterCode;
+            this.editors[exerciseId].setValue(exercise.starterCode);
         }
         
         const outputDiv = card.querySelector('.exercise-output');

@@ -1204,61 +1204,31 @@ body {
     overflow: hidden;
 }
 
-.code-highlight {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    margin: 0;
-    padding: 1.5rem;
-    background: var(--code-bg);
-    font-family: 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
-    font-size: 1rem;
-    line-height: 1.6;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    pointer-events: none;
-    z-index: 1;
-    border: none;
-}
-
-.code-highlight code {
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-    background: transparent;
-    padding: 0;
-    color: #abb2bf;
-}
-
-.code-editor {
+.code-editor-mount {
     position: relative;
     flex: 1;
-    background: transparent;
-    color: transparent;
-    caret-color: #fff;
-    border: none;
-    padding: 1.5rem;
+    overflow: hidden;
+}
+
+.code-editor-mount .cm-editor {
+    height: 100%;
     font-family: 'Fira Code', 'Consolas', 'Monaco', 'Courier New', monospace;
     font-size: 1rem;
+    background: var(--code-bg);
+    color: var(--code-text);
+}
+
+.code-editor-mount .cm-scroller {
     line-height: 1.6;
-    resize: none;
-    outline: none;
-    z-index: 2;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    overflow-y: auto;
-    -webkit-text-fill-color: transparent;
 }
 
-.code-editor::placeholder {
-    color: #5c6370;
-    -webkit-text-fill-color: #5c6370;
+.code-editor-mount .cm-gutters {
+    background: var(--code-bg);
+    color: var(--text-muted);
+    border-right: 1px solid var(--border-color);
 }
 
-.code-editor:focus {
+.code-editor-mount .cm-editor.cm-focused {
     outline: none;
     box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3),
                 0 0 20px rgba(102, 126, 234, 0.2);
@@ -1696,16 +1666,10 @@ body {
         max-height: 80vh;
     }
     
-    .code-editor {
+    .code-editor-mount .cm-editor {
         font-size: 0.85rem;
-        padding: 1rem;
     }
-    
-    .code-highlight {
-        font-size: 0.85rem;
-        padding: 1rem;
-    }
-    
+
     .code-output {
         font-size: 0.85rem;
         padding: 1rem;
@@ -2115,16 +2079,23 @@ html {
 
 .exercise-code-editor {
     width: 100%;
+    border-radius: 0 0 8px 8px;
+    overflow: hidden;
+}
+
+.exercise-code-editor .cm-editor {
     min-height: 200px;
-    padding: 16px;
     font-family: 'Courier New', monospace;
     font-size: 14px;
     background: var(--code-bg);
     color: var(--code-text);
-    border: none;
-    border-radius: 0 0 8px 8px;
-    resize: vertical;
     line-height: 1.5;
+}
+
+.exercise-code-editor .cm-gutters {
+    background: var(--code-bg);
+    color: var(--text-muted);
+    border-right: 1px solid var(--border-color);
 }
 
 /* Exercise Output */

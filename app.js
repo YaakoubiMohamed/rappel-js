@@ -345,6 +345,7 @@ class JavaScriptLearningApp {
         this.setupEventListeners();
         this.updateProgressDisplay();
         this.setupAnimations();
+        this.playgroundEditor = window.CodeEditor.create(document.getElementById('codeEditor'));
     }
 
     setupAnimations() {
@@ -579,237 +580,16 @@ class JavaScriptLearningApp {
 
     openPlayground() {
         document.getElementById('playgroundModal').classList.add('active');
-        // Initialize syntax highlighting
-        this.initSyntaxHighlighting();
+        this.playgroundEditor.focus();
     }
 
-    initSyntaxHighlighting() {
-        const editor = document.getElementById('codeEditor');
-        const highlightedCode = document.getElementById('highlightedCode');
-        const codeHighlight = document.getElementById('codeHighlight');
-        
-        if (!editor || !highlightedCode) return;
-        
-        // Initial highlight
-        this.updateHighlight(editor.value);
-        
-        // Sync highlighting on input
-        editor.addEventListener('input', (e) => {
-            this.updateHighlight(e.target.value);
-        });
-        
-        // Sync scroll position
-        editor.addEventListener('scroll', () => {
-            codeHighlight.scrollTop = editor.scrollTop;
-            codeHighlight.scrollLeft = editor.scrollLeft;
-        });
-        
-        // Handle tab key
-        editor.addEventListener('keydown', (e) => {
-            if (e.key === 'Tab') {
-                e.preventDefault();
-                const start = editor.selectionStart;
-                const end = editor.selectionEnd;
-                editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
-                editor.selectionStart = editor.selectionEnd = start + 4;
-                this.updateHighlight(editor.value);
-            }
-        });
-    }
-
-    updateHighlight(code) {
-        const highlightedCode = document.getElementById('highlightedCode');
-        if (!highlightedCode) return;
-        
-        // Add a trailing newline to fix scroll sync
-        const highlighted = this.highlightSyntax(code) + '\n';
-        highlightedCode.innerHTML = highlighted;
-    }
-
-    highlightSyntax(code) {
-        if (!code) return '';
-        
-        // Escape HTML first
-        let escaped = code
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
-        
-        // Token patterns for JavaScript syntax highlighting
-        const patterns = [
-            // Multi-line comments
-            {
-                pattern: /(\/\*[\s\S]*?\*\/)/g,
-                className: 'syntax-comment'
-            },
-            // Single-line comments
-            {
-                pattern: /(\/\/[^\n]*)/g,
-                className: 'syntax-comment'
-            },
-            // Template literals with expressions
-            {
-                pattern: /(`(?:[^`\\]|\\.|(\$\{[^}]*\}))*`)/g,
-                replacement: (match) => {
-                    // Highlight template string and variables inside
-                    return match.replace(/(\$\{[^}]*\})/g, '<span class="syntax-template-variable">$1</span>')
-                               .replace(/^`|`$/g, (m) => `<span class="syntax-string">${m}</span>`);
-                },
-                isFunction: true
-            },
-            // Strings (double quotes)
-            {
-                pattern: /("(?:[^"\\]|\\.)*")/g,
-                className: 'syntax-string'
-            },
-            // Strings (single quotes)
-            {
-                pattern: /('(?:[^'\\]|\\.)*')/g,
-                className: 'syntax-string'
-            },
-            // Regular expressions
-            {
-                pattern: /(\/(?:[^\/\\]|\\.)+\/[gimsuy]*)/g,
-                className: 'syntax-regex'
-            },
-            // Numbers
-            {
-                pattern: /\b(\d+\.?\d*|0x[a-fA-F0-9]+|0b[01]+|0o[0-7]+)\b/g,
-                className: 'syntax-number'
-            },
-            // Keywords
-            {
-                pattern: /\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|new|delete|typeof|instanceof|in|of|class|extends|super|static|get|set|async|await|import|export|default|from|as|yield)\b/g,
-                className: 'syntax-keyword'
-            },
-            // Boolean and special values
-            {
-                pattern: /\b(true|false|null|undefined|NaN|Infinity)\b/g,
-                className: 'syntax-boolean'
-            },
-            // Built-in objects
-            {
-                pattern: /\b(console|Math|JSON|Array|Object|String|Number|Boolean|Date|RegExp|Error|Promise|Map|Set|Symbol|Proxy|Reflect|document|window|localStorage|sessionStorage)\b/g,
-                className: 'syntax-builtin'
-            },
-            // Function calls
-            {
-                pattern: /\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g,
-                replacement: '<span class="syntax-function">$1</span>('
-            },
-            // Method calls (after dot)
-            {
-                pattern: /\.([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g,
-                replacement: '.<span class="syntax-method">$1</span>('
-            },
-            // Properties (after dot, not followed by parenthesis)
-            {
-                pattern: /\.([a-zA-Z_$][a-zA-Z0-9_$]*)(?!\s*\()/g,
-                replacement: '.<span class="syntax-property">$1</span>'
-            },
-            // Class names (PascalCase)
-            {
-                pattern: /\b([A-Z][a-zA-Z0-9_$]*)\b/g,
-                className: 'syntax-class'
-            },
-            // Arrow functions
-            {
-                pattern: /(=&gt;)/g,
-                className: 'syntax-operator'
-            },
-            // Operators
-            {
-                pattern: /([+\-*/%=!&|<>^~?:]+)/g,
-                className: 'syntax-operator'
-            }
-        ];
-
-        // Process patterns (we need to be careful about order and overlapping)
-        let result = escaped;
-        
-        // First, protect comments and strings by replacing them with placeholders
-        const placeholders = [];
-        let placeholderIndex = 0;
-        
-        // Replace comments
-        result = result.replace(/(\/\*[\s\S]*?\*\/)/g, (match) => {
-            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
-            placeholders.push({ placeholder, html: `<span class="syntax-comment">${match}</span>` });
-            return placeholder;
-        });
-        
-        result = result.replace(/(\/\/[^\n]*)/g, (match) => {
-            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
-            placeholders.push({ placeholder, html: `<span class="syntax-comment">${match}</span>` });
-            return placeholder;
-        });
-        
-        // Replace template literals
-        result = result.replace(/(`(?:[^`\\]|\\.)*`)/g, (match) => {
-            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
-            // Highlight ${...} inside template
-            const highlighted = match.replace(/(\$\{[^}]*\})/g, '</span><span class="syntax-template-variable">$1</span><span class="syntax-template-string">');
-            placeholders.push({ placeholder, html: `<span class="syntax-template-string">${highlighted}</span>` });
-            return placeholder;
-        });
-        
-        // Replace strings
-        result = result.replace(/("(?:[^"\\]|\\.)*")/g, (match) => {
-            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
-            placeholders.push({ placeholder, html: `<span class="syntax-string">${match}</span>` });
-            return placeholder;
-        });
-        
-        result = result.replace(/('(?:[^'\\]|\\.)*')/g, (match) => {
-            const placeholder = `__PLACEHOLDER_${placeholderIndex++}__`;
-            placeholders.push({ placeholder, html: `<span class="syntax-string">${match}</span>` });
-            return placeholder;
-        });
-        
-        // Now apply other patterns
-        // Numbers
-        result = result.replace(/\b(\d+\.?\d*|0x[a-fA-F0-9]+|0b[01]+|0o[0-7]+)\b/g, 
-            '<span class="syntax-number">$1</span>');
-        
-        // Keywords
-        result = result.replace(/\b(const|let|var|function|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|new|delete|typeof|instanceof|in|of|class|extends|super|static|get|set|async|await|import|export|default|from|as|yield)\b/g, 
-            '<span class="syntax-keyword">$1</span>');
-        
-        // Boolean and special values
-        result = result.replace(/\b(true|false|null|undefined|NaN|Infinity)\b/g, 
-            '<span class="syntax-boolean">$1</span>');
-        
-        // Built-in objects
-        result = result.replace(/\b(console|Math|JSON|Array|Object|String|Number|Boolean|Date|RegExp|Error|Promise|Map|Set|Symbol|Proxy|Reflect|document|window|localStorage|sessionStorage)\b/g, 
-            '<span class="syntax-builtin">$1</span>');
-        
-        // Function/method calls and properties
-        result = result.replace(/\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g, 
-            '<span class="syntax-function">$1</span>(');
-        
-        result = result.replace(/\.([a-zA-Z_$][a-zA-Z0-9_$]*)\s*\(/g, 
-            '.<span class="syntax-method">$1</span>(');
-        
-        result = result.replace(/\.([a-zA-Z_$][a-zA-Z0-9_$]*)(?!\s*\(|\s*<)/g, 
-            '.<span class="syntax-property">$1</span>');
-        
-        // Arrow function
-        result = result.replace(/(=&gt;)/g, '<span class="syntax-operator">$1</span>');
-        
-        // Restore placeholders
-        for (const { placeholder, html } of placeholders) {
-            result = result.replace(placeholder, html);
-        }
-        
-        return result;
-    }
 
     closeModal(modalId) {
         document.getElementById(modalId).classList.remove('active');
     }
 
     async runCode() {
-        const code = document.getElementById('codeEditor').value;
+        const code = this.playgroundEditor.getValue();
         const output = document.getElementById('codeOutput');
 
         if (!code.trim()) {
@@ -1170,7 +950,7 @@ class JavaScriptLearningApp {
 
     clearOutput() {
         document.getElementById('codeOutput').innerHTML = '';
-        document.getElementById('codeEditor').value = '';
+        this.playgroundEditor.setValue('');
     }
 
     // Used by search results for a lesson visualization: load the section, then
@@ -1396,14 +1176,12 @@ class JavaScriptLearningApp {
     }
 
     typeCodeIntoEditor(code, speed = 10) {
-        const editor = document.getElementById('codeEditor');
-        editor.value = '';
+        this.playgroundEditor.setValue('');
         let index = 0;
 
         const typeInterval = setInterval(() => {
             if (index < code.length) {
-                editor.value += code[index];
-                editor.scrollTop = editor.scrollHeight;
+                this.playgroundEditor.appendChar(code[index]);
                 index++;
             } else {
                 clearInterval(typeInterval);
@@ -1860,7 +1638,8 @@ function loadExercises(section) {
     const contentArea = document.getElementById('content');
     const html = window.exerciseSystem.generateExercisesPage(section);
     contentArea.innerHTML = html;
-    
+    window.exerciseSystem.mountEditorsForSection(section);
+
     // Update navigation
     document.querySelectorAll('.nav-link').forEach(link => {
         link.classList.remove('active');

@@ -1,0 +1,25 @@
+{
+  "name": "rappel",
+  "version": "1.0.0",
+  "description": "Guide d'apprentissage JavaScript interactif",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --test lessons/*.test.js sandbox-format.test.js progress-format.test.js",
+    "build:codemirror": "esbuild codemirror-entry.js --bundle --minify --outfile=codemirror-bundle.js --format=iife"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YaakoubiMohamed/rappel-js.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/YaakoubiMohamed/rappel-js/issues"
+  },
+  "homepage": "https://github.com/YaakoubiMohamed/rappel-js#readme",
+  "devDependencies": {
+    "@codemirror/lang-javascript": "^6.2.5",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2"
+  }
+}
