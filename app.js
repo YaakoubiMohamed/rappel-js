@@ -1173,6 +1173,18 @@ class JavaScriptLearningApp {
         document.getElementById('codeEditor').value = '';
     }
 
+    // Used by search results for a lesson visualization: load the section, then
+    // auto-open that lesson's panel so the learner lands directly in it instead of
+    // just the right page. The delay lets loadSection's own content render + anchor
+    // scroll (requestAnimationFrame + 100ms, see scrollToAnchor) settle first.
+    openLessonById(lessonId, section, anchor) {
+        this.loadSection(section, anchor);
+        setTimeout(() => {
+            const btn = document.querySelector(`[data-lesson-id="${lessonId}"]`);
+            if (btn) btn.click();
+        }, 700);
+    }
+
     loadSection(section, anchor = null) {
         const content = document.getElementById('content');
         content.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
@@ -1368,6 +1380,7 @@ class JavaScriptLearningApp {
 
         const button = document.createElement('button');
         button.className = 'try-button lesson-visualize-button';
+        button.dataset.lessonId = lessonId; // lets openLessonById() (search results) find this button later
         button.innerHTML = '<i class="fas fa-eye"></i> Visualiser';
         button.addEventListener('click', () => {
             let panel = pre.nextElementSibling;
@@ -1565,6 +1578,25 @@ class SearchSystem {
             { title: 'Liaison Lexicale du this', section: 'arrow', anchor: 'liaison-lexicale-du-this', type: 'arrow', keywords: ['this', 'contexte', 'lexical', 'binding', 'objet'], description: 'Comportement spécial de this dans les fonctions fléchées' }
         );
         
+        // Interactive "behind the scenes" visualizations (lesson-engine.js). Reuses
+        // each lesson's own section as its `type`, so it gets the same icon/label as
+        // other results from that section; `action` navigates there AND auto-opens
+        // the lesson panel, instead of just scrolling to its code block.
+        index.push(
+            { title: '👁 Visualiser : partage de référence (tableaux)', section: 'arrays', anchor: 'push-et-le-piege-de-la-reference-partagee', type: 'arrays', keywords: ['référence', 'reference', 'partagé', 'partagée', 'partage', 'shared', 'visualiser', 'animation', 'mémoire'], description: 'Pourquoi deux variables peuvent pointer vers le même tableau', action: () => window.app.openLessonById('arrays-reference-sharing', 'arrays', 'push-et-le-piege-de-la-reference-partagee') },
+            { title: '👁 Visualiser : map() étape par étape', section: 'arrays', anchor: 'que-se-passe-t-il-element-par-element', type: 'arrays', keywords: ['map', 'visualiser', 'animation', 'transformation', 'étape'], description: 'Comment map() construit un nouveau tableau, élément par élément', action: () => window.app.openLessonById('array-map', 'arrays', 'que-se-passe-t-il-element-par-element') },
+            { title: '👁 Visualiser : reduce() et l\'accumulateur', section: 'arrays', anchor: 'un-seul-accumulateur-mis-a-jour-a-chaque-etape', type: 'arrays', keywords: ['reduce', 'accumulateur', 'accumulator', 'visualiser', 'animation'], description: 'Comment reduce() met à jour un seul accumulateur', action: () => window.app.openLessonById('array-reduce', 'arrays', 'un-seul-accumulateur-mis-a-jour-a-chaque-etape') },
+            { title: '👁 Visualiser : immutabilité des strings', section: 'strings', anchor: 'touppercase-ne-change-jamais-l39original', type: 'strings', keywords: ['immutabilité', 'immutability', 'toUpperCase', 'visualiser', 'animation'], description: 'Pourquoi toUpperCase() ne modifie jamais la chaîne de départ', action: () => window.app.openLessonById('strings-immutability', 'strings', 'touppercase-ne-change-jamais-l39original') },
+            { title: '👁 Visualiser : copie de nombre vs référence', section: 'variables', anchor: 'et-pour-un-nombre-une-toute-autre-histoire', type: 'variables', keywords: ['copie', 'copy', 'primitif', 'primitive', 'référence', 'visualiser', 'animation'], description: 'Pourquoi copier un nombre ne partage jamais sa boîte', action: () => window.app.openLessonById('variables-primitive-copy', 'variables', 'et-pour-un-nombre-une-toute-autre-histoire') },
+            { title: '👁 Visualiser : closures dans les boucles (var vs let)', section: 'variables', anchor: 'pourquoi-var-donne-toujours-la-meme-valeur', type: 'variables', keywords: ['closure', 'fermeture', 'var', 'let', 'boucle', 'loop', 'visualiser', 'animation'], description: 'Pourquoi var partage une boîte et let en donne une par tour', action: () => window.app.openLessonById('closures-in-loops', 'variables', 'pourquoi-var-donne-toujours-la-meme-valeur') },
+            { title: '👁 Visualiser : quand la condition d\'une boucle est vérifiée', section: 'variables', anchor: 'quand-la-condition-est-elle-vraiment-verifiee', type: 'variables', keywords: ['boucle', 'loop', 'for', 'condition', 'visualiser', 'animation', 'étape'], description: 'Chaque vérification de condition, pas à pas', action: () => window.app.openLessonById('loops-stepping', 'variables', 'quand-la-condition-est-elle-vraiment-verifiee') },
+            { title: '👁 Visualiser : this dans une fonction fléchée', section: 'objects', anchor: 'le-piege-codethiscode-dans-une-fonction-flechee', type: 'objects', keywords: ['this', 'binding', 'liaison', 'fléchée', 'arrow', 'visualiser', 'animation'], description: 'Vers quoi this pointe selon comment la méthode est appelée', action: () => window.app.openLessonById('objects-this-binding', 'objects', 'le-piege-codethiscode-dans-une-fonction-flechee') },
+            { title: '👁 Visualiser : copie superficielle d\'objet', section: 'objects', anchor: '25-copier-un-objet-le-piege-de-la-copie-superficielle', type: 'objects', keywords: ['shallow copy', 'copie superficielle', 'spread', 'objet imbriqué', 'visualiser', 'animation'], description: 'Pourquoi un objet imbriqué reste partagé après {...spread}', action: () => window.app.openLessonById('objects-shallow-copy', 'objects', '25-copier-un-objet-le-piege-de-la-copie-superficielle') },
+            { title: '👁 Visualiser : la pile d\'appels (call stack)', section: 'arrow', anchor: 'avant-la-syntaxe-comment-un-appel-de-fonction-se-deroule-t-il', type: 'arrow', keywords: ['call stack', 'pile d\'appels', 'fonction', 'appel', 'visualiser', 'animation'], description: 'Comment les appels de fonctions s\'empilent et se dépilent (LIFO)', action: () => window.app.openLessonById('call-stack', 'arrow', 'avant-la-syntaxe-comment-un-appel-de-fonction-se-deroule-t-il') },
+            { title: '👁 Visualiser : l\'event loop (setTimeout vs Promise)', section: 'arrow', anchor: 'et-le-code-asynchrone-pourquoi-settimeoutfn-0-ne-s39execute-pas-tout-de-suite', type: 'arrow', keywords: ['event loop', 'boucle d\'événements', 'setTimeout', 'promise', 'async', 'microtâche', 'visualiser', 'animation'], description: 'Pourquoi les microtâches passent toujours avant setTimeout', action: () => window.app.openLessonById('event-loop', 'arrow', 'et-le-code-asynchrone-pourquoi-settimeoutfn-0-ne-s39execute-pas-tout-de-suite') },
+            { title: '👁 Visualiser : propagation des événements DOM (bubbling)', section: 'arrow', anchor: 'et-les-evenements-du-dom-pourquoi-le-clic-declenche-plusieurs-gestionnaires', type: 'arrow', keywords: ['dom', 'événement', 'event', 'bubbling', 'propagation', 'clic', 'click', 'visualiser', 'animation'], description: 'Comment un clic remonte vers chaque élément parent', action: () => window.app.openLessonById('dom-events-bubbling', 'arrow', 'et-les-evenements-du-dom-pourquoi-le-clic-declenche-plusieurs-gestionnaires') }
+        );
+
         // Exercises
         index.push(
             { title: 'Exercices Variables', section: 'exercises-variables', anchor: '', type: 'exercises', keywords: ['exercice', 'pratique', 'variable', 'let', 'const', 'type'], description: 'Pratiquer les variables', action: () => loadExercises('variables') },
