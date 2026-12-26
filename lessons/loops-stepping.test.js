@@ -37,3 +37,8 @@ test('predict correct answer: changing < to <= runs the body one extra time', ()
   const lesson = generateLoopSteps({ limite: 3 });
   assert.match(lesson.predict.options[lesson.predict.correctIndex], /4 fois/);
 });
+
+test('declares an editable "limite" input matching its real generate() parameter', () => {
+  const lesson = generateLoopSteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key), ['limite']);
+});

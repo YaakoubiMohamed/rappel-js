@@ -79,7 +79,12 @@ function generateCallStackSteps(options) {
         ]
     };
 
-    return { code, steps, predict, exercise };
+    const inputs = [
+        { key: 'a', label: 'Premier nombre', default: a, type: 'number' },
+        { key: 'b', label: 'Deuxième nombre', default: b, type: 'number' }
+    ];
+
+    return { code, steps, predict, exercise, inputs };
 }
 
 if (typeof module !== 'undefined' && module.exports) {

@@ -18,7 +18,11 @@
             if (scene.type === 'highlight-slot') {
                 state.activeSlot = { target: scene.target, index: scene.index };
             } else if (scene.type === 'create-box') {
-                state.boxes[scene.id] = { slots: scene.slots.slice() };
+                // label is optional: lessons with one shared "Mémoire partagée" area (most of
+                // them) don't need it, colored dots are enough. event-loop.js has 4 regions a
+                // learner must tell apart by ROLE (call stack / Web APIs / two queues), where
+                // color alone isn't enough - label renders as a heading on the box itself.
+                state.boxes[scene.id] = { slots: scene.slots.slice(), label: scene.label };
                 state.vars.push({ name: scene.varName, target: scene.id });
             } else if (scene.type === 'point-arrow') {
                 state.vars.push({ name: scene.varName, target: scene.target });
@@ -73,11 +77,7 @@
         }
 
         container.innerHTML = `
-            <div class="lesson-inputs">
-                <label>Tableau de départ <input type="text" name="${lessonId}-items" class="lesson-input-items" value="pomme, banane"></label>
-                <label>Élément ajouté <input type="text" name="${lessonId}-push" class="lesson-input-push" value="kiwi"></label>
-                <button type="button" class="lesson-apply">Appliquer</button>
-            </div>
+            <div class="lesson-inputs"></div>
             <pre class="lesson-code"><code></code></pre>
             <div class="lesson-stage">
                 <div class="lesson-col">
@@ -182,7 +182,8 @@
                     boxEl = document.createElement('div');
                     boxEl.className = `lesson-array-box lesson-dot-${boxColor(boxId, boxOrder)}`;
                     boxEl.dataset.key = key;
-                    boxEl.innerHTML = '<div class="lesson-slots"></div>';
+                    const label = state.boxes[boxId].label;
+                    boxEl.innerHTML = (label ? `<h6 class="lesson-box-label">${escapeHtml(label)}</h6>` : '') + '<div class="lesson-slots"></div>';
                     heapEl.appendChild(boxEl);
                     animateIn(boxEl, { scale: 0.9 });
                 }
@@ -281,17 +282,49 @@
         });
         container.setAttribute('tabindex', '0');
 
-        container.querySelector('.lesson-apply').addEventListener('click', () => {
-            const items = container.querySelector('.lesson-input-items').value.split(',').map(s => s.trim()).filter(Boolean);
-            const pushValue = container.querySelector('.lesson-input-push').value.trim() || 'kiwi';
-            params = { items: items.length ? items : ['pomme', 'banane'], pushValue };
-            lesson = entry.generate(params);
-            pause();
-            currentStep = 0;
-            renderCode();
-            renderPredict();
-            render();
-        });
+        // Driven entirely by this lesson's own lesson.inputs descriptor, so each lesson's
+        // real parameters (items/pushValue for arrays, value/delta for numbers, limite for
+        // loops, a/b for call-stack, ...) get their own matching UI - a hardcoded single
+        // shape here previously meant "Appliquer" silently did nothing on 7 of 9 lessons,
+        // since their generate() functions just ignored the wrong-shaped params object.
+        function renderInputs() {
+            const inputsEl = container.querySelector('.lesson-inputs');
+            const fields = lesson.inputs || [];
+            if (fields.length === 0) {
+                inputsEl.innerHTML = '';
+                return;
+            }
+            inputsEl.innerHTML = fields.map(f => `
+                <label>${escapeHtml(f.label)}
+                    <input type="text" name="${lessonId}-${f.key}" class="lesson-input-field" data-key="${f.key}" data-type="${f.type || 'text'}" value="${escapeHtml(String(f.default))}">
+                </label>
+            `).join('') + '<button type="button" class="lesson-apply">Appliquer</button>';
+
+            inputsEl.querySelector('.lesson-apply').addEventListener('click', () => {
+                const newParams = {};
+                inputsEl.querySelectorAll('.lesson-input-field').forEach(el => {
+                    const raw = el.value.trim();
+                    if (el.dataset.type === 'list') {
+                        newParams[el.dataset.key] = raw.split(',').map(s => s.trim()).filter(Boolean);
+                    } else if (el.dataset.type === 'number-list') {
+                        // Distinct from 'list': array-reduce's accumulator uses +, which
+                        // concatenates strings instead of adding if these aren't real numbers.
+                        newParams[el.dataset.key] = raw.split(',').map(s => Number(s.trim())).filter(n => !Number.isNaN(n));
+                    } else if (el.dataset.type === 'number') {
+                        newParams[el.dataset.key] = Number(raw);
+                    } else {
+                        newParams[el.dataset.key] = raw;
+                    }
+                });
+                params = newParams;
+                lesson = entry.generate(params);
+                pause();
+                currentStep = 0;
+                renderCode();
+                renderPredict();
+                render();
+            });
+        }
 
         function renderPredict() {
             const p = lesson.predict;
@@ -352,6 +385,7 @@
             });
         }
 
+        renderInputs();
         renderCode();
         renderPredict();
         renderExercise();

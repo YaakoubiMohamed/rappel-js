@@ -70,7 +70,11 @@ function generateMapSteps(options) {
         ]
     };
 
-    return { code, steps, predict, exercise };
+    const inputs = [
+        { key: 'items', label: 'Tableau de départ', default: items.join(', '), type: 'number-list' }
+    ];
+
+    return { code, steps, predict, exercise, inputs };
 }
 
 if (typeof module !== 'undefined' && module.exports) {

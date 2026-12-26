@@ -40,3 +40,8 @@ test('predict correct answer points to let giving each iteration its own binding
   const lesson = generateClosureLoopSteps({ limite: 3 });
   assert.match(lesson.predict.options[lesson.predict.correctIndex], /let/);
 });
+
+test('declares an editable "limite" input matching its real generate() parameter', () => {
+  const lesson = generateClosureLoopSteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key), ['limite']);
+});

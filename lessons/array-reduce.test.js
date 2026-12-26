@@ -37,3 +37,8 @@ test('predict correct answer is that without an initial value, reduce starts fro
   const lesson = generateReduceSteps({ items: [1, 2, 3] });
   assert.match(lesson.predict.options[lesson.predict.correctIndex], /premier/i);
 });
+
+test('declares an editable "items" input matching its real generate() parameter', () => {
+  const lesson = generateReduceSteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key), ['items']);
+});

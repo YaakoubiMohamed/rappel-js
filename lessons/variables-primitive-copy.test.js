@@ -36,3 +36,8 @@ test('predict links back to the arrays lesson: arrays/objects share a box, primi
   const lesson = generateVariableCopySteps({ value: 10, delta: 5 });
   assert.match(lesson.predict.options[lesson.predict.correctIndex], /partagent/i);
 });
+
+test('declares editable inputs matching its real generate() parameters', () => {
+  const lesson = generateVariableCopySteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key).sort(), ['delta', 'value']);
+});

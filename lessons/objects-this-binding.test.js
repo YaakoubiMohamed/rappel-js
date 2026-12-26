@@ -40,3 +40,8 @@ test('predict correct answer is that the arrow keeps pointing where it was writt
   const lesson = generateThisBindingSteps({ value: 'Felix' });
   assert.match(lesson.predict.options[lesson.predict.correctIndex], /écrite/i);
 });
+
+test('declares an editable "value" input matching its real generate() parameter', () => {
+  const lesson = generateThisBindingSteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key), ['value']);
+});

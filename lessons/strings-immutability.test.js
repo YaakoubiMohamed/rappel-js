@@ -39,3 +39,8 @@ test('predict correct answer is that the original never changes', () => {
   const lesson = generateStringImmutabilitySteps({ value: 'alice' });
   assert.match(lesson.predict.options[lesson.predict.correctIndex], /jamais/i);
 });
+
+test('declares an editable "value" input matching its real generate() parameter', () => {
+  const lesson = generateStringImmutabilitySteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key), ['value']);
+});

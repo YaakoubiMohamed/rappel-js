@@ -74,7 +74,11 @@ function generateThisBindingSteps(options) {
         ]
     };
 
-    return { code, steps, predict, exercise };
+    const inputs = [
+        { key: 'value', label: 'Nom', default: value, type: 'text' }
+    ];
+
+    return { code, steps, predict, exercise, inputs };
 }
 
 if (typeof module !== 'undefined' && module.exports) {

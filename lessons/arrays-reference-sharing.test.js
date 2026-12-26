@@ -33,3 +33,8 @@ test('predict question answer key matches items.length + 1', () => {
   const lesson = generateArrayReferenceSteps({ items: ['x', 'y', 'z'], pushValue: 'w' });
   assert.equal(lesson.predict.options[lesson.predict.correctIndex], 4);
 });
+
+test('declares editable inputs matching its real generate() parameters, so "Appliquer" actually does something', () => {
+  const lesson = generateArrayReferenceSteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key).sort(), ['items', 'pushValue']);
+});

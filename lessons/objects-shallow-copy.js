@@ -79,7 +79,12 @@ function generateShallowCopySteps(options) {
         ]
     };
 
-    return { code, steps, predict, exercise };
+    const inputs = [
+        { key: 'nom', label: 'Nom', default: nom, type: 'text' },
+        { key: 'ville', label: 'Ville', default: ville, type: 'text' }
+    ];
+
+    return { code, steps, predict, exercise, inputs };
 }
 
 if (typeof module !== 'undefined' && module.exports) {

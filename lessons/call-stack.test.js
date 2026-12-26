@@ -37,3 +37,8 @@ test('predict correct answer is that an error unwinds (pops) the caller frames t
   const lesson = generateCallStackSteps({ a: 2, b: 3 });
   assert.match(lesson.predict.options[lesson.predict.correctIndex], /retirée|remonte/i);
 });
+
+test('declares editable inputs matching its real generate() parameters', () => {
+  const lesson = generateCallStackSteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key).sort(), ['a', 'b']);
+});

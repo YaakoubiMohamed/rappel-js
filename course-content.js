@@ -4753,6 +4753,30 @@ console.log(addAndDouble(2, 3));
 
 👁️ Clique sur **Visualiser** sous ce code pour voir la pile d'appels grandir à chaque appel, et rétrécir dans l'ordre inverse quand chaque fonction termine.
 
+## ⏱️ Et le Code Asynchrone ? Pourquoi setTimeout(fn, 0) Ne S'exécute Pas Tout de Suite
+
+**Piège très fréquent** : un \`setTimeout\` avec un délai de 0ms ne s'exécute PAS immédiatement, même s'il semble n'avoir aucun délai. Et une Promise déjà résolue passe TOUJOURS avant lui.
+
+\`\`\`javascript
+console.log('1: sync start');
+
+setTimeout(() => {
+    console.log('2: setTimeout callback');
+}, 0);
+
+Promise.resolve().then(() => {
+    console.log('3: promise callback');
+});
+
+console.log('4: sync end');
+
+// Ordre réel affiché : 1, 4, 3, 2 - jamais 1, 2, 3, 4 !
+\`\`\`
+
+**Pourquoi ?** JavaScript a une seule pile d'appels. Le code synchrone (1, 4) s'exécute toujours en premier. Ensuite, l'event loop vide ENTIÈREMENT la file des microtâches (callbacks de Promise) AVANT de prendre ne serait-ce qu'UNE tâche dans la file des tâches (callbacks de setTimeout) — peu importe le délai.
+
+👁️ Clique sur **Visualiser** sous ce code pour voir le code synchrone s'exécuter, puis la Promise, puis seulement après, le setTimeout.
+
 ## 📋 Définition et Syntaxe
 
 ### 🤔 Qu'est-ce qu'une fonction fléchée ?

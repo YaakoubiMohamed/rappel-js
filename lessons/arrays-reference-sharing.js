@@ -65,7 +65,12 @@ function generateArrayReferenceSteps(options) {
         ]
     };
 
-    return { code, steps, predict, exercise };
+    const inputs = [
+        { key: 'items', label: 'Tableau de départ', default: items.join(', '), type: 'list' },
+        { key: 'pushValue', label: 'Élément ajouté', default: pushValue, type: 'text' }
+    ];
+
+    return { code, steps, predict, exercise, inputs };
 }
 
 if (typeof module !== 'undefined' && module.exports) {

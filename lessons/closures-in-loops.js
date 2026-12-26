@@ -112,7 +112,11 @@ function generateClosureLoopSteps(options) {
         ]
     };
 
-    return { code, steps, predict, exercise };
+    const inputs = [
+        { key: 'limite', label: 'Nombre de tours', default: limite, type: 'number' }
+    ];
+
+    return { code, steps, predict, exercise, inputs };
 }
 
 if (typeof module !== 'undefined' && module.exports) {

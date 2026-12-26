@@ -37,3 +37,8 @@ test('predict correct answer is that the original array is untouched', () => {
   const lesson = generateMapSteps({ items: [1, 2, 3] });
   assert.match(lesson.predict.options[lesson.predict.correctIndex], /inchang/i);
 });
+
+test('declares an editable "items" input matching its real generate() parameter', () => {
+  const lesson = generateMapSteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key), ['items']);
+});

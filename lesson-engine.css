@@ -109,6 +109,13 @@
     background: var(--bg-primary);
 }
 
+.lesson-box-label {
+    margin: 0 0 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
 .lesson-slots {
     display: flex;
     flex-wrap: wrap;

@@ -66,7 +66,12 @@ function generateVariableCopySteps(options) {
         ]
     };
 
-    return { code, steps, predict, exercise };
+    const inputs = [
+        { key: 'value', label: 'Valeur de départ', default: value, type: 'number' },
+        { key: 'delta', label: 'Changement (+)', default: delta, type: 'number' }
+    ];
+
+    return { code, steps, predict, exercise, inputs };
 }
 
 if (typeof module !== 'undefined' && module.exports) {

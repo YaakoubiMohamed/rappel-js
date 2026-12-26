@@ -39,3 +39,8 @@ test('predict correct answer is that a plain assignment (no spread) shares every
   const lesson = generateShallowCopySteps({ nom: 'Alice', ville: 'Paris' });
   assert.match(lesson.predict.options[lesson.predict.correctIndex], /partag/i);
 });
+
+test('declares editable inputs matching its real generate() parameters', () => {
+  const lesson = generateShallowCopySteps();
+  assert.deepEqual(lesson.inputs.map(i => i.key).sort(), ['nom', 'ville']);
+});
