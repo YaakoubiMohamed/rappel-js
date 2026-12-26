@@ -4734,6 +4734,25 @@ Les **objets** sont des structures de données fondamentales en JavaScript qui p
 
 Les fonctions fléchées (arrow functions) sont une syntaxe moderne introduite dans ES6 (2015) qui offre une façon plus concise d'écrire des fonctions en JavaScript. Elles sont devenues un élément essentiel du JavaScript moderne grâce à leur syntaxe claire et leurs comportements spécifiques.
 
+## 📚 Avant la Syntaxe : Comment un Appel de Fonction Se Déroule-t-il ?
+
+Avant de voir les différentes syntaxes, voyons ce qui se passe VRAIMENT quand une fonction en appelle une autre. JavaScript garde la trace des appels en cours dans une **pile d'appels** (call stack) : chaque appel empile une nouvelle "frame", et les frames se dépilent dans l'ordre inverse de leur empilement (LIFO : Last In, First Out).
+
+\`\`\`javascript
+function double(n) {
+    return n * 2;
+}
+
+function addAndDouble(a, b) {
+    const sum = a + b;
+    return double(sum);
+}
+
+console.log(addAndDouble(2, 3));
+\`\`\`
+
+👁️ Clique sur **Visualiser** sous ce code pour voir la pile d'appels grandir à chaque appel, et rétrécir dans l'ordre inverse quand chaque fonction termine.
+
 ## 📋 Définition et Syntaxe
 
 ### 🤔 Qu'est-ce qu'une fonction fléchée ?
