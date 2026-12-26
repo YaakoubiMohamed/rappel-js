@@ -298,11 +298,30 @@ class Transform3D {
     }
 }
 
+// Maps each lesson-engine.js visualization to the section whose progress bar it
+// contributes to. Kept here (not in lesson-engine.js) so the engine stays reusable
+// without knowing anything about this site's section structure.
+const LESSON_TO_SECTION = {
+    'arrays-reference-sharing': 'arrays',
+    'array-map': 'arrays',
+    'array-reduce': 'arrays',
+    'strings-immutability': 'strings',
+    'variables-primitive-copy': 'variables',
+    'closures-in-loops': 'variables',
+    'loops-stepping': 'variables',
+    'objects-this-binding': 'objects',
+    'objects-shallow-copy': 'objects',
+    'call-stack': 'arrow',
+    'event-loop': 'arrow',
+    'dom-events-bubbling': 'arrow'
+};
+
 // Main Application Logic
 class JavaScriptLearningApp {
     constructor() {
         this.currentTheme = localStorage.getItem('theme') || 'light';
         this.progress = JSON.parse(localStorage.getItem('progress')) || this.initProgress();
+        this.completedLessons = new Set(JSON.parse(localStorage.getItem('completedLessons')) || []);
         this.toast = new ToastNotification();
         this.confetti = new ConfettiEffect();
         this.scrollReveal = new ScrollReveal();
@@ -401,6 +420,11 @@ class JavaScriptLearningApp {
     }
 
     setupEventListeners() {
+        // Lesson completion (lesson-engine.js dispatches this on document)
+        document.addEventListener('lesson:completed', (e) => {
+            this.markLessonCompleted(e.detail.lessonId);
+        });
+
         // Mobile Menu Toggle
         const mobileMenuToggle = document.getElementById('mobileMenuToggle');
         const sidebar = document.getElementById('sidebar');
@@ -1383,6 +1407,23 @@ class JavaScriptLearningApp {
             localStorage.setItem('progress', JSON.stringify(this.progress));
             this.updateProgressDisplay();
         }
+    }
+
+    // Reaching the end of a lesson's visualization (lesson-engine.js dispatches
+    // 'lesson:completed') bumps that lesson's section beyond the 50% "page opened"
+    // base, proportionally to how many of that section's lessons are done.
+    markLessonCompleted(lessonId) {
+        const section = LESSON_TO_SECTION[lessonId];
+        if (!section) return;
+
+        if (!this.completedLessons.has(lessonId)) {
+            this.completedLessons.add(lessonId);
+            localStorage.setItem('completedLessons', JSON.stringify([...this.completedLessons]));
+        }
+
+        const lessonsInSection = Object.keys(LESSON_TO_SECTION).filter(id => LESSON_TO_SECTION[id] === section);
+        const completedInSection = lessonsInSection.filter(id => this.completedLessons.has(id)).length;
+        this.updateSectionProgress(section, 50 + window.lessonBonusPercent(completedInSection, lessonsInSection.length));
     }
 
     updateProgressDisplay() {

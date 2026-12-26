@@ -249,6 +249,15 @@
         function goTo(step) {
             currentStep = Math.max(0, Math.min(lesson.steps.length, step));
             render();
+            // Reaching the last step is the one clear, unambiguous "actually went
+            // through this" signal - dispatched as a DOM event rather than calling
+            // into app.js directly, so this engine stays reusable without knowing
+            // anything about the site's progress tracking. Harmless to fire more
+            // than once (app.js's progress update is idempotent - see Math.max in
+            // updateSectionProgress).
+            if (currentStep === lesson.steps.length) {
+                document.dispatchEvent(new CustomEvent('lesson:completed', { detail: { lessonId } }));
+            }
         }
 
         function pause() {
